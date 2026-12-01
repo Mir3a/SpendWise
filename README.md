@@ -54,9 +54,15 @@ npm run lint
 - [x] Automatic system theme detection
 - [x] Responsive expense card grid
 - [x] Responsive ExpenseDetails layout
+- [x] Virtualized FlatList expense list and responsive one-, two-, and three-column grid
+- [x] Empty state for the expense list and category filters
+- [x] Simulated API loading, error handling, and retry
+- [x] Pull-to-refresh on supported native platforms
+- [x] Category filtering and expense sorting
+- [x] Long-press deletion with confirmation (temporary)
 - [ ] Navigation to expense details
 - [ ] Add new expenses
-- [ ] Edit and delete expenses
+- [ ] Edit expenses and permanently delete expenses
 - [ ] Camera/gallery receipt attachment
 - [ ] User authentication
 - [ ] Supabase database integration
@@ -64,6 +70,8 @@ npm run lint
 - [ ] Home, Expenses and Profile navigation
 
 ExpenseDetails is an implemented reusable component, not a navigable details screen. ExpenseCard presses currently log the selected expense ID.
+
+Expenses currently come from local mock data through a simulated API. Deletion only changes the current session; pulling to refresh reloads the original mock expenses. Supabase integration and persistent storage are planned for a later course lab.
 
 ## Screenshots
 

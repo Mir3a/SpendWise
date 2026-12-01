@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Platform,
   Pressable,
@@ -22,6 +23,13 @@ import type { Expense, ExpenseCategory } from '@/types';
 
 type LoadStatus = 'loading' | 'error' | 'ready';
 type ExpenseFilter = ExpenseCategory | 'All';
+type SortOption = 'default' | 'newest' | 'highest';
+
+const sortOptions: { value: SortOption; label: string }[] = [
+  { value: 'default', label: 'Default' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'highest', label: 'Highest Amount' },
+];
 
 const expenseFilters: ExpenseFilter[] = [
   'All',
@@ -50,6 +58,7 @@ export default function HomeScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
   const refreshInFlight = useRef(false);
   const isScreenMounted = useRef(false);
 
@@ -108,6 +117,25 @@ export default function HomeScreen() {
     }
   }
 
+  function confirmDelete(expense: Expense) {
+    const message = `"${expense.name}" will be removed.`;
+    const removeExpense = () => {
+      setExpenses(list => list.filter(item => item.id !== expense.id));
+    };
+
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.confirm(`Delete expense?\n\n${message}`)) {
+        removeExpense();
+      }
+      return;
+    }
+
+    Alert.alert('Delete expense?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: removeExpense },
+    ], { cancelable: true });
+  }
+
   // Keep the server and first browser render identical before using viewport dimensions.
   const columns = !hasMounted ? 1 : width >= 900 ? 3 : width >= 600 ? 2 : 1;
   // Measure inside the list padding to account for a web scrollbar's width.
@@ -118,6 +146,12 @@ export default function HomeScreen() {
   const visibleExpenses = filter === 'All'
     ? expenses
     : expenses.filter(expense => expense.category === filter);
+  const sortedExpenses = [...visibleExpenses];
+  if (sortBy === 'newest') {
+    sortedExpenses.sort((a, b) => b.date.localeCompare(a.date));
+  } else if (sortBy === 'highest') {
+    sortedExpenses.sort((a, b) => b.amount - a.amount);
+  }
   const totalSpending = expenses.reduce((total, expense) => total + expense.amount, 0);
   const categoryCount = new Set(expenses.map(expense => expense.category)).size;
   const average = expenses.length ? totalSpending / expenses.length : 0;
@@ -177,13 +211,19 @@ export default function HomeScreen() {
   return (
     <FlatList
       key={columns}
-      data={visibleExpenses}
+      data={sortedExpenses}
       refreshing={refreshing}
       onRefresh={refresh}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? styles.columns : undefined}
       keyExtractor={(expense) => expense.id}
-      renderItem={({ item }) => <ExpenseCard expense={item} style={{ width: cardWidth }} />}
+      renderItem={({ item }) => (
+        <ExpenseCard
+          expense={item}
+          style={{ width: cardWidth }}
+          onLongPress={() => confirmDelete(item)}
+        />
+      )}
       style={[styles.screen, { backgroundColor: theme.background }]}
       contentContainerStyle={[styles.content, { paddingBottom: Spacing.md + insets.bottom }]}
       contentInsetAdjustmentBehavior="automatic"
@@ -227,6 +267,23 @@ export default function HomeScreen() {
                 label={category}
                 selected={filter === category}
                 onPress={() => setFilter(category)}
+              />
+            ))}
+          </ScrollView>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.filters}
+            contentContainerStyle={styles.filterContent}
+            accessibilityLabel="Sort expenses"
+          >
+            {sortOptions.map(option => (
+              <FilterChip
+                key={option.value}
+                label={option.label}
+                selected={sortBy === option.value}
+                onPress={() => setSortBy(option.value)}
               />
             ))}
           </ScrollView>
