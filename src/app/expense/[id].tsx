@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import EmptyState from '@/components/EmptyState';
@@ -10,13 +10,22 @@ import { useTheme } from '@/hooks/use-theme';
 export default function ExpenseRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
+  const router = useRouter();
   const expense = typeof id === 'string' ? getExpense(id) : undefined;
+
+  function goBackToList() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
 
   return (
     <>
       <Stack.Screen options={{ title: expense?.name ?? 'Expense not found' }} />
       {expense ? (
-        <ExpenseDetails expense={expense} />
+        <ExpenseDetails expense={expense} onBack={goBackToList} />
       ) : (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
           <EmptyState

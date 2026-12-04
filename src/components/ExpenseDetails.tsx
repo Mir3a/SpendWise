@@ -1,4 +1,4 @@
-import { ScrollView, Image, Text, View, StyleSheet } from 'react-native';
+import { ScrollView, Image, Pressable, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -8,9 +8,10 @@ import type { Expense } from '@/types';
 
 type ExpenseDetailsProps = {
   expense: Expense;
+  onBack?: () => void;
 };
 
-export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
+export default function ExpenseDetails({ expense, onBack }: ExpenseDetailsProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const description = expense.description?.trim();
@@ -77,6 +78,20 @@ export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
           <Text style={[styles.id, { color: theme.muted }]}>Expense ID</Text>
           <Text style={[styles.id, { color: theme.muted }]} selectable>{expense.id}</Text>
         </View>
+
+        {onBack ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onBack}
+            style={({ pressed }) => [
+              styles.backButton,
+              { backgroundColor: theme.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.backLabel, { color: theme.onPrimary }]}>Back to the list</Text>
+          </Pressable>
+        ) : null}
       </View>
     </ScrollView>
   );
@@ -112,6 +127,15 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: FontSize.title, fontWeight: '700' },
   idSection: { gap: Spacing.xs },
   id: { fontSize: FontSize.small },
+  backButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.md,
+    borderCurve: 'continuous',
+    padding: Spacing.md,
+  },
+  backLabel: { fontSize: FontSize.body, fontWeight: '700' },
+  pressed: { opacity: 0.6 },
   description: { fontSize: FontSize.body, lineHeight: 24 },
   receiptImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.md, borderCurve: 'continuous' },
 });
