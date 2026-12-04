@@ -21,6 +21,7 @@ export default function RootLayout() {
           name="index"
           options={{ title: 'SpendWise', headerShown: true }}
         />
+        <Stack.Screen name="about" options={{ title: 'About' }} />
       </Stack>
     </>
   );

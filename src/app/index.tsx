@@ -11,6 +11,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import type { DimensionValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import EmptyState from '@/components/EmptyState';
@@ -140,7 +141,7 @@ export default function HomeScreen() {
   const columns = !hasMounted ? 1 : width >= 900 ? 3 : width >= 600 ? 2 : 1;
   // Measure inside the list padding to account for a web scrollbar's width.
   const availableWidth = contentWidth ?? Math.max(0, width - 2 * Spacing.md);
-  const cardWidth = !hasMounted
+  const cardWidth: DimensionValue = !hasMounted
     ? '100%'
     : Math.max(0, (availableWidth - (columns - 1) * Spacing.md) / columns);
   const visibleExpenses = filter === 'All'
