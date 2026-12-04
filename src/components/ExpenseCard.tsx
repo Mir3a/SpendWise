@@ -3,6 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { formatDate } from '@/utils/format';
 import type { Expense } from '@/types';
 
 type ExpenseCardProps = {
@@ -15,11 +16,12 @@ type ExpenseCardProps = {
 export default function ExpenseCard({ expense, style, onPress, onLongPress }: ExpenseCardProps) {
   const theme = useTheme();
   const amountLabel = expense.amount.toFixed(2) + ' KM';
+  const dateLabel = formatDate(expense.date);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[expense.name, expense.category, expense.date, amountLabel].join(', ')}
+      accessibilityLabel={[expense.name, expense.category, dateLabel, amountLabel].join(', ')}
       accessibilityHint="Opens expense details. Long press to delete."
       onPress={onPress ?? (() => console.log('Open', expense.id))}
       onLongPress={onLongPress}
@@ -49,7 +51,7 @@ export default function ExpenseCard({ expense, style, onPress, onLongPress }: Ex
         <Text style={[styles.name, { color: theme.text }]}>{expense.name}</Text>
         <View style={styles.details}>
           <Text style={[styles.info, { color: theme.muted }]}>{expense.category}</Text>
-          <Text style={[styles.info, { color: theme.muted }]}>{expense.date}</Text>
+          <Text style={[styles.info, { color: theme.muted }]}>{dateLabel}</Text>
         </View>
         <View style={styles.footer}>
           <Text style={[styles.amount, { color: theme.text }]}>{amountLabel}</Text>

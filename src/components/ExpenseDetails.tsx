@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { formatDate } from '@/utils/format';
 import type { Expense } from '@/types';
 
 type ExpenseDetailsProps = {
@@ -14,6 +15,11 @@ export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
   const insets = useSafeAreaInsets();
   const description = expense.description?.trim();
   const receiptPhotoUrl = expense.receiptPhotoUrl?.trim();
+  const summaries = [
+    { label: 'Amount (KM)', value: expense.amount.toFixed(2) },
+    { label: 'Category', value: expense.category },
+    { label: 'Date', value: formatDate(expense.date) },
+  ];
 
   return (
     <ScrollView
@@ -32,58 +38,45 @@ export default function ExpenseDetails({ expense }: ExpenseDetailsProps) {
           {expense.name}
         </Text>
 
-        <View style={[styles.infoCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: theme.muted }]}>Amount</Text>
-            <Text style={[styles.value, styles.amount, { color: theme.text }]} selectable>
-              {expense.amount.toFixed(2)} KM
-            </Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: theme.muted }]}>Category</Text>
-            <Text style={[styles.value, { color: theme.text }]} selectable>{expense.category}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: theme.muted }]}>Date</Text>
-            <Text style={[styles.value, { color: theme.text }]} selectable>{expense.date}</Text>
-          </View>
-          {description ? (
-            <View style={styles.row}>
-              <Text style={[styles.label, { color: theme.muted }]}>Description</Text>
-              <Text style={[styles.value, styles.description, { color: theme.text }]} selectable>
-                {description}
-              </Text>
+        <View style={styles.summaryRow}>
+          {summaries.map(({ label, value }) => (
+            <View
+              key={label}
+              style={[styles.summaryBox, { backgroundColor: theme.card, borderColor: theme.border }]}
+            >
+              <Text style={[styles.summaryValue, { color: theme.text }]} selectable>{value}</Text>
+              <Text style={[styles.summaryLabel, { color: theme.muted }]}>{label}</Text>
             </View>
-          ) : null}
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: theme.muted }]}>Expense ID</Text>
-            <Text style={[styles.value, styles.id, { color: theme.text }]} selectable>
-              {expense.id}
-            </Text>
-          </View>
+          ))}
+        </View>
+
+        <View style={[styles.infoCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]} accessibilityRole="header">
+            Description
+          </Text>
+          <Text style={[styles.description, { color: theme.muted }]} selectable>
+            {description || 'No description for this expense.'}
+          </Text>
         </View>
 
         {receiptPhotoUrl ? (
-          <View
-            style={[
-              styles.infoCard,
-              styles.row,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-          >
-            <Text style={[styles.label, { color: theme.muted }]}>
+          <View style={[styles.infoCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]} accessibilityRole="header">
               Receipt
             </Text>
-            <View style={styles.receiptValue}>
-              <Image
-                source={{ uri: receiptPhotoUrl }}
-                style={[styles.receiptImage, { backgroundColor: theme.card }]}
-                resizeMode="contain"
-                accessibilityLabel={'Receipt for ' + expense.name}
-              />
-            </View>
+            <Image
+              source={{ uri: receiptPhotoUrl }}
+              style={[styles.receiptImage, { backgroundColor: theme.background }]}
+              resizeMode="contain"
+              accessibilityLabel={'Receipt for ' + expense.name}
+            />
           </View>
         ) : null}
+
+        <View style={styles.idSection}>
+          <Text style={[styles.id, { color: theme.muted }]}>Expense ID</Text>
+          <Text style={[styles.id, { color: theme.muted }]} selectable>{expense.id}</Text>
+        </View>
       </View>
     </ScrollView>
   );
@@ -95,19 +88,30 @@ const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: 600, alignSelf: 'center', gap: Spacing.lg },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.md, borderCurve: 'continuous' },
   name: { fontSize: FontSize.hero, fontWeight: '700' },
-  infoCard: {
-    padding: Spacing.md,
-    gap: Spacing.lg,
+  summaryRow: { flexDirection: 'row', gap: Spacing.sm, width: '100%' },
+  summaryBox: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.sm,
+    gap: Spacing.xs,
     borderRadius: Radius.md,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md },
-  label: { fontSize: FontSize.small, maxWidth: '40%', flexShrink: 1 },
-  value: { flex: 1, flexShrink: 1, minWidth: 0, fontSize: FontSize.body, textAlign: 'right' },
-  amount: { fontSize: FontSize.hero, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  summaryValue: { fontSize: FontSize.body, fontWeight: '700', textAlign: 'center', maxWidth: '100%' },
+  summaryLabel: { fontSize: FontSize.small, textAlign: 'center', maxWidth: '100%' },
+  infoCard: {
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    borderRadius: Radius.md,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  sectionTitle: { fontSize: FontSize.title, fontWeight: '700' },
+  idSection: { gap: Spacing.xs },
   id: { fontSize: FontSize.small },
-  description: { textAlign: 'left' },
-  receiptValue: { flex: 1, flexShrink: 1, minWidth: 0 },
+  description: { fontSize: FontSize.body, lineHeight: 24 },
   receiptImage: { width: '100%', aspectRatio: 3 / 4, borderRadius: Radius.md, borderCurve: 'continuous' },
 });
