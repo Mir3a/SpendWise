@@ -31,6 +31,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen name="about" options={{ title: 'About SpendWise' }} />
+        <Stack.Screen name="expense/[id]" options={{ title: 'Expense Details' }} />
       </Stack>
     </>
   );
