@@ -60,7 +60,13 @@ npm run lint
 - [x] Pull-to-refresh on supported native platforms
 - [x] Category filtering and expense sorting
 - [x] Long-press deletion with confirmation (temporary)
-- [ ] Navigation to expense details
+- [x] About screen
+- [x] Themed Stack navigation
+- [x] Dynamic expense details routes and lookup using route IDs
+- [x] Navigation from ExpenseCard to the full Expense Details screen
+- [x] Invalid expense handling and custom Page Not Found screen
+- [x] Safe back navigation for direct and in-app routes
+- [x] TypeScript typed routes
 - [ ] Add new expenses
 - [ ] Edit expenses and permanently delete expenses
 - [ ] Camera/gallery receipt attachment
@@ -68,8 +74,9 @@ npm run lint
 - [ ] Supabase database integration
 - [ ] Persistent expense storage
 - [ ] Home, Expenses and Profile navigation
+- [ ] Bottom-tab navigation
 
-ExpenseDetails is an implemented reusable component, not a navigable details screen. ExpenseCard presses currently log the selected expense ID.
+Expense cards open the corresponding details screen using the expense's string ID.
 
 Expenses currently come from local mock data through a simulated API. Deletion only changes the current session; pulling to refresh reloads the original mock expenses. Supabase integration and persistent storage are planned for a later course lab.
 
