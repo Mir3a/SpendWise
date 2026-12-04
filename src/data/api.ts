@@ -15,3 +15,7 @@ export async function fetchExpenses(
 
   return expenses;
 }
+
+export function getExpense(id: string): Expense | undefined {
+  return expenses.find((expense) => expense.id === id);
+}
