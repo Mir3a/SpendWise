@@ -19,3 +19,7 @@ export async function fetchExpenses(
 export function getExpense(id: string): Expense | undefined {
   return expenses.find((expense) => expense.id === id);
 }
+
+export function getRelatedExpenses(expense: Expense): Expense[] {
+  return expenses.filter((item) => item.category === expense.category && item.id !== expense.id);
+}

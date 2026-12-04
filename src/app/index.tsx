@@ -224,7 +224,13 @@ export default function HomeScreen() {
         <ExpenseCard
           expense={item}
           style={{ width: cardWidth }}
-          onPress={() => router.push({ pathname: '/expense/[id]', params: { id: item.id } })}
+          onPress={() => router.push({
+            pathname: '/expense/[id]',
+            params: {
+              id: item.id,
+              ...(filter !== 'All' ? { from: 'filter', category: filter } : {}),
+            },
+          })}
           onLongPress={() => confirmDelete(item)}
         />
       )}
