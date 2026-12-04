@@ -1,3 +1,26 @@
+/*
+ * Planned Lab 8 navigation tree (not implemented yet):
+ *
+ * Root Stack
+ * |-- (tabs) - NativeTabs from 'expo-router/native-tabs' (root header hidden)
+ * |   |-- (expenses) - Expenses tab
+ * |   |   `-- Stack
+ * |   |       |-- index - Expense List (/)
+ * |   |       `-- expense/[id] - Expense Details (/expense/:id)
+ * |   |           |-- Related Expense links
+ * |   |           `-- Optional filter query parameters
+ * |   `-- stats - Statistics tab
+ * |       `-- Stack
+ * |           `-- index - Spending Statistics (/stats)
+ * |               `-- Expense data: Total Spending, Average Expense,
+ * |                   Number of Expenses, Spending by Category, Highest Expense
+ * |-- about - About SpendWise (/about)
+ * |-- add-expense - Add Expense modal (/add-expense)
+ * `-- +not-found - Invalid route fallback
+ *
+ * Preserve /, /about, /expense/1, /expense/4 and other expense IDs,
+ * along with related-expense links and filter query parameters, during migration.
+ */
 import { Link, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
