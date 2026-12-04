@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
@@ -48,6 +49,7 @@ function ExpenseSeparator() {
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -222,6 +224,7 @@ export default function HomeScreen() {
         <ExpenseCard
           expense={item}
           style={{ width: cardWidth }}
+          onPress={() => router.push({ pathname: '/expense/[id]', params: { id: item.id } })}
           onLongPress={() => confirmDelete(item)}
         />
       )}

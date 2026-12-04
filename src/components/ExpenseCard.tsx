@@ -8,10 +8,11 @@ import type { Expense } from '@/types';
 type ExpenseCardProps = {
   expense: Expense;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
-export default function ExpenseCard({ expense, style, onLongPress }: ExpenseCardProps) {
+export default function ExpenseCard({ expense, style, onPress, onLongPress }: ExpenseCardProps) {
   const theme = useTheme();
   const amountLabel = expense.amount.toFixed(2) + ' KM';
 
@@ -19,8 +20,8 @@ export default function ExpenseCard({ expense, style, onLongPress }: ExpenseCard
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[expense.name, expense.category, expense.date, amountLabel].join(', ')}
-      accessibilityHint="Long press to delete"
-      onPress={() => console.log('Open', expense.id)}
+      accessibilityHint="Opens expense details. Long press to delete."
+      onPress={onPress ?? (() => console.log('Open', expense.id))}
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
