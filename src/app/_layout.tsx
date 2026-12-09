@@ -21,7 +21,7 @@
  * Preserve /, /about, /expense/1, /expense/4 and other expense IDs,
  * along with related-expense links and filter query parameters, during migration.
  */
-import { Link, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -41,20 +41,8 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.background },
         }}
       >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: 'SpendWise',
-            headerShown: true,
-            headerRight: () => (
-              <Link href="/about" style={{ color: theme.primary, fontSize: 16 }}>
-                About
-              </Link>
-            ),
-          }}
-        />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About SpendWise' }} />
-        <Stack.Screen name="expense/[id]" options={{ title: 'Expense Details' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
       </Stack>
     </>
