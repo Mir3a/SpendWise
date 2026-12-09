@@ -1,5 +1,5 @@
 import { Link, Stack } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FontSize, Spacing } from '@/constants/theme';
 import { useHeaderOptions } from '@/hooks/use-header-options';
@@ -18,15 +18,26 @@ export default function ExpensesLayout() {
         options={{
           title: 'SpendWise',
           headerRight: () => (
-            <Link href="/about" asChild>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel="About SpendWise"
-                style={({ pressed }) => [styles.aboutButton, pressed && styles.pressed]}
-              >
-                <Text style={[styles.aboutLabel, { color: theme.primary }]}>About</Text>
-              </Pressable>
-            </Link>
+            <View style={styles.headerActions}>
+              <Link href="/about" asChild>
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel="About SpendWise"
+                  style={({ pressed }) => [styles.aboutButton, pressed && styles.pressed]}
+                >
+                  <Text style={[styles.aboutLabel, { color: theme.primary }]}>About</Text>
+                </Pressable>
+              </Link>
+              <Link href="/add-expense" asChild>
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel="Add expense"
+                  style={({ pressed }) => [styles.aboutButton, pressed && styles.pressed]}
+                >
+                  <Text style={[styles.aboutLabel, { color: theme.primary }]}>Add</Text>
+                </Pressable>
+              </Link>
+            </View>
           ),
         }}
       />
@@ -36,6 +47,7 @@ export default function ExpensesLayout() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   aboutButton: {
     minHeight: 44,
     minWidth: 44,

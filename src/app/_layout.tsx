@@ -35,6 +35,7 @@ export default function RootLayout() {
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'About SpendWise' }} />
+        <Stack.Screen name="add-expense" options={{ title: 'Add Expense', presentation: 'modal' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
       </Stack>
     </>
