@@ -1,20 +1,12 @@
 import { Stack } from 'expo-router';
 
-import { useTheme } from '@/hooks/use-theme';
+import { useHeaderOptions } from '@/hooks/use-header-options';
 
 export default function StatisticsLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
 
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: theme.background },
-        headerTintColor: theme.text,
-        headerTitleStyle: { color: theme.text },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: theme.background },
-      }}
-    >
+    <Stack screenOptions={headerOptions}>
       <Stack.Screen name="index" options={{ title: 'Statistics' }} />
     </Stack>
   );
