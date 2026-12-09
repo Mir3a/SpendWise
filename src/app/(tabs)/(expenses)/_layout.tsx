@@ -5,6 +5,8 @@ import { FontSize, Spacing } from '@/constants/theme';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
 
+export const unstable_settings = { anchor: 'index' };
+
 export default function ExpensesLayout() {
   const theme = useTheme();
   const headerOptions = useHeaderOptions();
