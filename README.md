@@ -67,6 +67,7 @@ npm run lint
 - [x] Invalid expense handling and custom Page Not Found screen
 - [x] Safe back navigation for direct and in-app routes
 - [x] TypeScript typed routes
+- [x] Bottom-tab navigation for Expenses and Statistics
 - [ ] Add new expenses
 - [ ] Edit expenses and permanently delete expenses
 - [ ] Camera/gallery receipt attachment
@@ -74,13 +75,26 @@ npm run lint
 - [ ] Supabase database integration
 - [ ] Persistent expense storage
 - [ ] Home, Expenses and Profile navigation
-- [ ] Bottom-tab navigation
 
 Expense cards open the corresponding details screen using the expense's string ID.
 
 Expenses currently come from local mock data through a simulated API. Deletion only changes the current session; pulling to refresh reloads the original mock expenses. Supabase integration and persistent storage are planned for a later course lab.
 
+## Lab 8 — Tabs and a Modal
+
+SpendWise uses native bottom navigation for the Expenses and Statistics sections, with a separate Stack navigator in each tab and reusable themed header options. The Expenses header links to About and opens the root-level Add Expense modal, whose Cancel and Done actions close it. The modal is a placeholder for a future expense form.
+
+The Statistics dashboard calculates its summaries and category breakdown from the existing mock expense data and links to the highest expense in the Expenses tab. Direct expense and modal routes use navigation anchors, and Expo Router typed routes check internal navigation destinations. Temporary deletions on the Expenses screen are local to that screen and are not shared with Statistics.
+
+## Lab 8 — Optional Tasks
+
+The Expenses tab displays a dynamic badge with the number of records in the local mock dataset. Temporary deletions on the Expenses screen do not update this badge because they are held in that screen's local state.
+
+The Expenses header opens a category information form sheet with half-screen and full-screen detents where supported. The sheet explains each expense category and can be dismissed without changing expenses. It is separate from the Add Expense screen, which uses a standard modal presentation.
+
 ## Screenshots
+
+Earlier Home Screen screenshots in light and dark mode:
 
 | Light mode | Dark mode |
 | :---: | :---: |
@@ -91,16 +105,25 @@ Expenses currently come from local mock data through a simulated API. Deletion o
 ```text
 src/
 ├── app/
-│   ├── index.tsx                 # Home Screen, summaries, and responsive expense grid
-│   └── _layout.tsx               # Themed Expo Router Stack and status bar
+│   ├── (tabs)/
+│   │   ├── (expenses)/
+│   │   │   ├── index.tsx         # Expense list and summaries
+│   │   │   └── expense/[id].tsx  # Expense details route
+│   │   ├── stats/index.tsx       # Spending Statistics dashboard
+│   │   └── _layout.tsx           # Native bottom tabs
+│   ├── _layout.tsx               # Root Stack and status bar
+│   ├── about.tsx                 # About SpendWise
+│   └── add-expense.tsx           # Add Expense modal placeholder
 ├── components/
 │   ├── ExpenseCard.tsx           # Themed expense card with category badge
 │   └── ExpenseDetails.tsx        # Responsive expense information component
 ├── constants/
 │   └── theme.ts                  # Colors, spacing, font sizes, and corner radii
 ├── hooks/
-│   └── use-theme.ts              # System appearance-based theme selection
+│   ├── use-theme.ts              # System appearance-based theme selection
+│   └── use-header-options.ts     # Shared themed Stack header options
 ├── data/
+│   ├── api.ts                    # Simulated expense data access
 │   └── expenses.ts               # Local mock expenses
 └── types.ts                      # Expense and ExpenseCategory types
 ```
