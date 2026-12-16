@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +23,7 @@ export default function AddExpenseScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const headerHeight = useHeaderHeight();
   const [form, setForm] = useState<ExpenseFormValues>(() => ({
     name: '', category: '', date: localDate(), description: '', addDescription: false, amount: '',
   }));
@@ -68,11 +70,17 @@ export default function AddExpenseScreen() {
           ),
         }}
       />
-      <ScrollView
+      <KeyboardAvoidingView
         style={[styles.screen, { backgroundColor: theme.background }]}
+        behavior="padding"
+        keyboardVerticalOffset={headerHeight}
+      >
+      <ScrollView
+        style={styles.screen}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.lg + insets.bottom }]}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         <View style={styles.content}>
           <Text style={[styles.title, { color: theme.text }]}>Add Expense</Text>
@@ -122,13 +130,14 @@ export default function AddExpenseScreen() {
           </Pressable>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scrollContent: { padding: Spacing.lg },
+  scrollContent: { flexGrow: 1, padding: Spacing.lg },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', gap: Spacing.md },
   categorySection: { gap: Spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
