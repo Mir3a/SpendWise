@@ -92,6 +92,29 @@ The Expenses tab displays a dynamic badge with the number of records in the loca
 
 The Expenses header opens a category information form sheet with half-screen and full-screen detents where supported. The sheet explains each expense category and can be dismissed without changing expenses. It is separate from the Add Expense screen, which uses a standard modal presentation.
 
+## Lab 9 — Expense Form Planning
+
+The planned expense form will be reused for creating and editing expenses. Creation and editing are not yet implemented.
+
+| Field | Input Type | Keyboard Type | Validation Rules |
+| --- | --- | --- | --- |
+| Expense Name | Text | default | Required; must contain meaningful text after trimming whitespace and cannot consist only of spaces. |
+| Amount (KM) | Number | decimal-pad | Required; greater than zero with at most two decimal places. Accept comma or period decimal separators (for example, `11,5` and `11.5`). Keep the value as a string while editing and convert it to a number only when saving. |
+| Category | Single-choice chips | None | Required; select exactly one existing expense category. No category is selected initially when creating an expense. |
+| Date | Date text | default | Required; use `YYYY-MM-DD`, a real calendar date that is not in the future. Default to today's local date and allow the user to select a previous date. |
+| Add Description | Switch | None | Off by default for new expenses; controls the description field's visibility. This is a form-only control, not a property of `Expense`. |
+| Description | Multiline text | default | Optional when the switch is disabled; when enabled, it must contain meaningful text after trimming whitespace. |
+
+The available categories are Groceries, Food, Transport, Shopping, Bills, Entertainment, and Other. “All” is a filter option, not an expense category.
+
+### Automatically managed fields
+
+- `id` is generated automatically when an expense is created.
+- `photoUrl` receives a default placeholder image for new expenses until image functionality is implemented.
+- `receiptPhotoUrl` is an optional receipt attachment planned for a future device-features lab.
+
+Existing `photoUrl` and `receiptPhotoUrl` values must be preserved when editing an expense.
+
 ## Screenshots
 
 | Expenses tab | Statistics tab |
