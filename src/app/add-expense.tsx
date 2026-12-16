@@ -8,20 +8,8 @@ import FormField from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { ExpenseCategory } from '@/types';
-
-const categories: ExpenseCategory[] = [
-  'Groceries', 'Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Other',
-];
-
-type ExpenseForm = {
-  name: string;
-  category: ExpenseCategory | '';
-  date: string;
-  description: string;
-  addDescription: boolean;
-  amount: string;
-};
+import { expenseCategories, validateExpense } from '@/utils/validateExpense';
+import type { ExpenseFormValues } from '@/utils/validateExpense';
 
 function localDate(): string {
   const today = new Date();
@@ -34,16 +22,24 @@ export default function AddExpenseScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [form, setForm] = useState<ExpenseForm>(() => ({
+  const [form, setForm] = useState<ExpenseFormValues>(() => ({
     name: '', category: '', date: localDate(), description: '', addDescription: false, amount: '',
   }));
+  const [submitted, setSubmitted] = useState(false);
+  const errors = validateExpense(form, localDate());
   const nameRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
   const amountRef = useRef<TextInputInstance>(null);
 
-  function setField<Key extends keyof ExpenseForm>(key: Key, value: ExpenseForm[Key]) {
+  function setField<Key extends keyof ExpenseFormValues>(key: Key, value: ExpenseFormValues[Key]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function handleSave() {
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) return;
+    console.log('Valid expense:', form);
   }
 
   function closeModal() {
@@ -80,20 +76,23 @@ export default function AddExpenseScreen() {
       >
         <View style={styles.content}>
           <Text style={[styles.title, { color: theme.text }]}>Add Expense</Text>
-          <FormField label="Expense Name" ref={nameRef} value={form.name}
+          <FormField label="Expense Name" ref={nameRef} value={form.name} error={submitted ? errors.name : undefined}
             onChangeText={(value) => setField('name', value)} placeholder="Enter expense name"
             keyboardType="default" autoCapitalize="sentences" returnKeyType="next"
             submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} />
           <View style={styles.categorySection}>
             <Text style={[styles.label, { color: theme.text }]}>Category</Text>
             <View style={styles.chips}>
-              {categories.map((category) => (
+              {expenseCategories.map((category) => (
                 <FilterChip key={category} label={category} selected={form.category === category}
                   onPress={() => setField('category', category)} />
               ))}
             </View>
+            {submitted && errors.category ? (
+              <Text accessibilityLiveRegion="polite" style={[styles.error, { color: theme.danger }]}>{errors.category}</Text>
+            ) : null}
           </View>
-          <FormField label="Date" ref={dateRef} value={form.date}
+          <FormField label="Date" ref={dateRef} value={form.date} error={submitted ? errors.date : undefined}
             onChangeText={(value) => setField('date', value)} placeholder="YYYY-MM-DD"
             keyboardType="default" autoCapitalize="none" autoCorrect={false} returnKeyType="next"
             submitBehavior="submit" onSubmitEditing={() => {
@@ -106,16 +105,16 @@ export default function AddExpenseScreen() {
               accessibilityLabel="Add description" trackColor={{ false: theme.border, true: theme.primary }} />
           </View>
           {form.addDescription ? (
-            <FormField label="Description" ref={descriptionRef} value={form.description}
+            <FormField label="Description" ref={descriptionRef} value={form.description} error={submitted ? errors.description : undefined}
               onChangeText={(value) => setField('description', value)} placeholder="Add a description"
               multiline keyboardType="default" autoCapitalize="sentences" returnKeyType="next"
               submitBehavior="submit" onSubmitEditing={() => amountRef.current?.focus()} />
           ) : null}
-          <FormField label="Amount (KM)" ref={amountRef} value={form.amount}
+          <FormField label="Amount (KM)" ref={amountRef} value={form.amount} error={submitted ? errors.amount : undefined}
             onChangeText={(value) => setField('amount', value)} placeholder="0.00"
             keyboardType="decimal-pad" autoCapitalize="none" autoCorrect={false} returnKeyType="done" />
           <Pressable
-            onPress={() => console.log('Expense form', form)}
+            onPress={handleSave}
             accessibilityRole="button"
             style={({ pressed }) => [styles.done, { backgroundColor: theme.primary }, pressed && styles.pressed]}
           >
@@ -134,6 +133,7 @@ const styles = StyleSheet.create({
   categorySection: { gap: Spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   label: { fontSize: FontSize.body, fontWeight: '600' },
+  error: { fontSize: FontSize.small },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   title: { fontSize: FontSize.hero, fontWeight: '700', textAlign: 'center' },
   done: { minHeight: 44, minWidth: 120, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.lg },
