@@ -1,18 +1,25 @@
 import { Stack, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FormField from '@/components/FormField';
+import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { ExpenseCategory } from '@/types';
+
+const categories: ExpenseCategory[] = [
+  'Groceries', 'Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Other',
+];
 
 type ExpenseForm = {
   name: string;
-  category: string;
+  category: ExpenseCategory | '';
   date: string;
   description: string;
+  addDescription: boolean;
   amount: string;
 };
 
@@ -28,10 +35,9 @@ export default function AddExpenseScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [form, setForm] = useState<ExpenseForm>(() => ({
-    name: '', category: '', date: localDate(), description: '', amount: '',
+    name: '', category: '', date: localDate(), description: '', addDescription: false, amount: '',
   }));
   const nameRef = useRef<TextInputInstance>(null);
-  const categoryRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
   const amountRef = useRef<TextInputInstance>(null);
@@ -77,19 +83,34 @@ export default function AddExpenseScreen() {
           <FormField label="Expense Name" ref={nameRef} value={form.name}
             onChangeText={(value) => setField('name', value)} placeholder="Enter expense name"
             keyboardType="default" autoCapitalize="sentences" returnKeyType="next"
-            submitBehavior="submit" onSubmitEditing={() => categoryRef.current?.focus()} />
-          <FormField label="Category" ref={categoryRef} value={form.category}
-            onChangeText={(value) => setField('category', value)} placeholder="Enter category"
-            keyboardType="default" autoCapitalize="words" autoCorrect={false} returnKeyType="next"
             submitBehavior="submit" onSubmitEditing={() => dateRef.current?.focus()} />
+          <View style={styles.categorySection}>
+            <Text style={[styles.label, { color: theme.text }]}>Category</Text>
+            <View style={styles.chips}>
+              {categories.map((category) => (
+                <FilterChip key={category} label={category} selected={form.category === category}
+                  onPress={() => setField('category', category)} />
+              ))}
+            </View>
+          </View>
           <FormField label="Date" ref={dateRef} value={form.date}
             onChangeText={(value) => setField('date', value)} placeholder="YYYY-MM-DD"
             keyboardType="default" autoCapitalize="none" autoCorrect={false} returnKeyType="next"
-            submitBehavior="submit" onSubmitEditing={() => descriptionRef.current?.focus()} />
-          <FormField label="Description" ref={descriptionRef} value={form.description}
-            onChangeText={(value) => setField('description', value)} placeholder="Add a description"
-            multiline keyboardType="default" autoCapitalize="sentences" returnKeyType="next"
-            submitBehavior="submit" onSubmitEditing={() => amountRef.current?.focus()} />
+            submitBehavior="submit" onSubmitEditing={() => {
+              if (form.addDescription) descriptionRef.current?.focus();
+              else amountRef.current?.focus();
+            }} />
+          <View style={styles.switchRow}>
+            <Text style={[styles.label, { color: theme.text }]}>Add Description</Text>
+            <Switch value={form.addDescription} onValueChange={(value) => setField('addDescription', value)}
+              accessibilityLabel="Add description" trackColor={{ false: theme.border, true: theme.primary }} />
+          </View>
+          {form.addDescription ? (
+            <FormField label="Description" ref={descriptionRef} value={form.description}
+              onChangeText={(value) => setField('description', value)} placeholder="Add a description"
+              multiline keyboardType="default" autoCapitalize="sentences" returnKeyType="next"
+              submitBehavior="submit" onSubmitEditing={() => amountRef.current?.focus()} />
+          ) : null}
           <FormField label="Amount (KM)" ref={amountRef} value={form.amount}
             onChangeText={(value) => setField('amount', value)} placeholder="0.00"
             keyboardType="decimal-pad" autoCapitalize="none" autoCorrect={false} returnKeyType="done" />
@@ -109,7 +130,11 @@ export default function AddExpenseScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { padding: Spacing.lg },
-  content: { width: '100%', maxWidth: 480, alignSelf: 'center', gap: Spacing.md },
+  content: { width: '100%', maxWidth: 600, alignSelf: 'center', gap: Spacing.md },
+  categorySection: { gap: Spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  label: { fontSize: FontSize.body, fontWeight: '600' },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   title: { fontSize: FontSize.hero, fontWeight: '700', textAlign: 'center' },
   done: { minHeight: 44, minWidth: 120, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.lg },
   doneText: { fontSize: FontSize.body, fontWeight: '600' },
