@@ -17,6 +17,19 @@ export default function ExpensesLayout() {
         name="index"
         options={{
           title: 'SpendWise',
+          headerLeft: () => (
+            <Link href="/category-info" asChild>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Expense category information"
+                style={({ pressed }) => [styles.aboutButton, pressed && styles.pressed]}
+              >
+                <View style={[styles.infoIcon, { borderColor: theme.primary }]}>
+                  <Text style={[styles.infoText, { color: theme.primary }]}>i</Text>
+                </View>
+              </Pressable>
+            </Link>
+          ),
           headerRight: () => (
             <View style={styles.headerActions}>
               <Link href="/about" asChild>
@@ -56,5 +69,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.sm,
   },
   aboutLabel: { fontSize: FontSize.body },
+  infoIcon: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  infoText: { fontSize: FontSize.small, fontWeight: '700' },
   pressed: { opacity: 0.6 },
 });

@@ -94,6 +94,10 @@ The Expenses header opens a category information form sheet with half-screen and
 
 ## Screenshots
 
+| Expenses tab | Statistics tab |
+| :---: | :---: |
+| <img src="screenshots/expenses-tab.png" alt="SpendWise Expenses tab" width="280"> | <img src="screenshots/statistics-tab.png" alt="SpendWise Statistics tab" width="280"> |
+
 Earlier Home Screen screenshots in light and dark mode:
 
 | Light mode | Dark mode |

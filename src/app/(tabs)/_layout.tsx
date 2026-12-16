@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { expenses } from '@/data/expenses';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabLayout() {
@@ -18,6 +19,9 @@ export default function TabLayout() {
           sf={{ default: 'list.bullet', selected: 'list.bullet.rectangle.fill' }}
           md="receipt_long"
         />
+        <NativeTabs.Trigger.Badge hidden={expenses.length === 0}>
+          {String(expenses.length)}
+        </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="stats">
         <NativeTabs.Trigger.Label>Statistics</NativeTabs.Trigger.Label>
