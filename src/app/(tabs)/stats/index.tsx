@@ -18,6 +18,8 @@ export default function StatisticsScreen() {
   const hasLoaded = useRef(false);
 
   useFocusEffect(useCallback(() => {
+    // Re-run this load when the user retries after an error.
+    void attempt;
     let active = true;
     async function load() {
       try {

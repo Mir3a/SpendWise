@@ -78,6 +78,8 @@ export default function HomeScreen() {
   }, []);
 
   useFocusEffect(useCallback(() => {
+    // Re-run this load when the user retries after an error.
+    void attempt;
     let ignore = false;
     const request = ++requestVersion.current;
 
