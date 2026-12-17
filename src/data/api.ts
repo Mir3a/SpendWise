@@ -1,4 +1,5 @@
 import type { Expense } from '@/types';
+import type { EditableExpenseFields } from '@/utils/expenseForm';
 import { expenses as mockExpenses } from './expenses';
 
 const expenses = [...mockExpenses];
@@ -39,6 +40,17 @@ export async function saveExpense(input: Omit<Expense, 'id'>): Promise<Expense> 
   expenses.unshift(expense);
   listeners.forEach((listener) => listener());
   return expense;
+}
+
+export async function updateExpense(id: string, input: EditableExpenseFields): Promise<Expense> {
+  await wait(600);
+  const index = expenses.findIndex((expense) => expense.id === id);
+  if (index < 0) throw new Error('Expense not found.');
+  const previous = expenses[index];
+  const updated: Expense = { ...previous, ...input, id: previous.id };
+  if (input.description === undefined) delete updated.description;
+  expenses[index] = updated;
+  return updated;
 }
 
 export function getExpense(id: string): Expense | undefined {

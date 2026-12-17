@@ -11,6 +11,7 @@ export default function TabLayout() {
   return (
     <NativeTabs
       backgroundColor={theme.background}
+      disableTransparentOnScrollEdge
       tintColor={theme.primary}
       iconColor={{ default: theme.muted, selected: theme.primary }}
       labelStyle={{ default: { color: theme.muted }, selected: { color: theme.primary } }}

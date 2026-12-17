@@ -31,7 +31,6 @@ export default function ExpensesLayout() {
             </Link>
           ),
           headerRight: () => (
-            <View style={styles.headerActions}>
               <Link href="/about" asChild>
                 <Pressable
                   accessibilityRole="link"
@@ -41,16 +40,6 @@ export default function ExpensesLayout() {
                   <Text style={[styles.aboutLabel, { color: theme.primary }]}>About</Text>
                 </Pressable>
               </Link>
-              <Link href="/add-expense" asChild>
-                <Pressable
-                  accessibilityRole="link"
-                  accessibilityLabel="Add expense"
-                  style={({ pressed }) => [styles.aboutButton, pressed && styles.pressed]}
-                >
-                  <Text style={[styles.aboutLabel, { color: theme.primary }]}>Add</Text>
-                </Pressable>
-              </Link>
-            </View>
           ),
         }}
       />
@@ -60,7 +49,6 @@ export default function ExpensesLayout() {
 }
 
 const styles = StyleSheet.create({
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
   aboutButton: {
     minHeight: 44,
     minWidth: 44,

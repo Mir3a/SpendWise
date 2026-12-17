@@ -68,8 +68,8 @@ npm run lint
 - [x] Safe back navigation for direct and in-app routes
 - [x] TypeScript typed routes
 - [x] Bottom-tab navigation for Expenses and Statistics
-- [ ] Add new expenses
-- [ ] Edit expenses and permanently delete expenses
+- [x] Create and edit expenses in the current session
+- [ ] Permanently delete expenses
 - [ ] Camera/gallery receipt attachment
 - [ ] User authentication
 - [ ] Supabase database integration
@@ -78,7 +78,7 @@ npm run lint
 
 Expense cards open the corresponding details screen using the expense's string ID.
 
-Expenses currently come from local mock data through a simulated API. Deletion only changes the current session; pulling to refresh reloads the original mock expenses. Supabase integration and persistent storage are planned for a later course lab.
+Expenses currently use a simulated API with in-memory data initialized from local mock expenses. Created and edited records are lost when the application reloads. Deletion is temporary list state; refreshing reloads the current in-memory records. Supabase integration and persistent storage are planned for a later course lab.
 
 ## Lab 8 — Tabs and a Modal
 
@@ -114,6 +114,12 @@ The available categories are Groceries, Food, Transport, Shopping, Bills, Entert
 - `receiptPhotoUrl` is an optional receipt attachment planned for a future device-features lab.
 
 Existing `photoUrl` and `receiptPhotoUrl` values must be preserved when editing an expense.
+
+## Lab 9 — Create and Edit Forms
+
+The reusable themed FormField and ExpenseForm provide controlled inputs, category chips, an optional description switch, keyboard focus navigation, and keyboard avoidance. Validation appears after the first submission and updates as fields change.
+
+The simulated API supports creating expenses and editing existing records with prefilled values. Duplicate submissions are prevented while saving, expense data refreshes when screens regain focus, and invalid expense IDs display a not-found message. Changes are stored in memory only and do not survive an application reload.
 
 ## Screenshots
 

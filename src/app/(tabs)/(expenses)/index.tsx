@@ -27,6 +27,8 @@ type LoadStatus = 'loading' | 'error' | 'ready';
 type ExpenseFilter = ExpenseCategory | 'All';
 type SortOption = 'default' | 'newest' | 'highest';
 
+const floatingButtonHeight = 56;
+
 const sortOptions: { value: SortOption; label: string }[] = [
   { value: 'default', label: 'Default' },
   { value: 'newest', label: 'Newest' },
@@ -172,6 +174,8 @@ export default function HomeScreen() {
   const totalSpending = expenses.reduce((total, expense) => total + expense.amount, 0);
   const categoryCount = new Set(expenses.map(expense => expense.category)).size;
   const average = expenses.length ? totalSpending / expenses.length : 0;
+  // Native tabs handle Android's bottom inset; iOS may draw its tab bar over content.
+  const floatingBottom = Platform.OS === 'ios' ? insets.bottom + 56 : Spacing.md;
   const summaries = [
     { label: 'Expenses', value: String(expenses.length) },
     { label: 'Average (KM)', value: average.toFixed(2) },
@@ -226,6 +230,7 @@ export default function HomeScreen() {
   }
 
   return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
     <FlatList
       key={columns}
       data={sortedExpenses}
@@ -249,7 +254,7 @@ export default function HomeScreen() {
         />
       )}
       style={[styles.screen, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.content, { paddingBottom: Spacing.md + insets.bottom }]}
+      contentContainerStyle={[styles.content, { paddingBottom: floatingBottom + floatingButtonHeight + Spacing.md }]}
       contentInsetAdjustmentBehavior="automatic"
       ListHeaderComponent={
         <View
@@ -331,6 +336,16 @@ export default function HomeScreen() {
         />
       }
     />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Add expense"
+      onPress={() => router.push('/add-expense')}
+      style={({ pressed }) => [styles.floatingButton, { backgroundColor: theme.primary, bottom: floatingBottom }, pressed && styles.pressed]}
+    >
+      <Text style={[styles.floatingPlus, { color: theme.onPrimary }]}>+</Text>
+      <Text style={[styles.floatingLabel, { color: theme.onPrimary }]}>Add Expense</Text>
+    </Pressable>
+    </View>
   );
 }
 
@@ -353,6 +368,14 @@ const styles = StyleSheet.create({
   },
   retryLabel: { fontSize: FontSize.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
+  floatingButton: {
+    position: 'absolute', right: Spacing.md, height: floatingButtonHeight,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg, borderRadius: Radius.pill,
+    boxShadow: '0 3px 8px rgba(0, 0, 0, 0.2)', elevation: 5,
+  },
+  floatingPlus: { fontSize: FontSize.title, fontWeight: '700' },
+  floatingLabel: { fontSize: FontSize.body, fontWeight: '700' },
   content: { flexGrow: 1, padding: Spacing.md },
   dashboard: { gap: Spacing.md },
   listHeader: { marginBottom: Spacing.md },
