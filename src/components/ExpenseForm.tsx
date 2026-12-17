@@ -1,7 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, usePreventRemove } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,10 +27,13 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const [form, setForm] = useState<ExpenseFormValues>(() => ({ ...initialValues }));
+  const [initialSnapshot] = useState<ExpenseFormValues>(() => ({ ...initialValues }));
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [allowExit, setAllowExit] = useState(false);
   const [saveError, setSaveError] = useState('');
   const savingRef = useRef(false);
+  const dialogOpenRef = useRef(false);
   const mountedRef = useRef(false);
   useEffect(() => {
     mountedRef.current = true;
@@ -41,6 +44,27 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
   const dateRef = useRef<TextInputInstance>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
   const amountRef = useRef<TextInputInstance>(null);
+  const isDirty = form.name !== initialSnapshot.name || form.amount !== initialSnapshot.amount ||
+    form.category !== initialSnapshot.category || form.date !== initialSnapshot.date ||
+    form.description !== initialSnapshot.description || form.addDescription !== initialSnapshot.addDescription;
+  const disablePrevention = usePreventRemove(!allowExit && (isDirty || saving), ({ repeat }) => {
+    if (savingRef.current || dialogOpenRef.current) return;
+    const discard = () => {
+      dialogOpenRef.current = false;
+      setAllowExit(true);
+      repeat();
+    };
+    const message = 'You have unsaved changes. Are you sure you want to discard them?';
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined' && window.confirm(`Discard changes?\n\n${message}`)) discard();
+      return;
+    }
+    dialogOpenRef.current = true;
+    Alert.alert('Discard changes?', message, [
+      { text: 'Keep editing', style: 'cancel', onPress: () => { dialogOpenRef.current = false; } },
+      { text: 'Discard', style: 'destructive', onPress: discard },
+    ], { cancelable: true, onDismiss: () => { dialogOpenRef.current = false; } });
+  });
 
   function setField<Key extends keyof ExpenseFormValues>(key: Key, value: ExpenseFormValues[Key]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -54,7 +78,11 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
     setSaveError('');
     try {
       await onSubmit(form);
-      if (mountedRef.current) onSuccess();
+      if (mountedRef.current) {
+        setAllowExit(true);
+        disablePrevention();
+        onSuccess();
+      }
     } catch {
       if (mountedRef.current) setSaveError('Could not save expense. Please try again.');
     } finally {

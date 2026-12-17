@@ -121,6 +121,14 @@ The reusable themed FormField and ExpenseForm provide controlled inputs, categor
 
 The simulated API supports creating expenses and editing existing records with prefilled values. Duplicate submissions are prevented while saving, expense data refreshes when screens regain focus, and invalid expense IDs display a not-found message. Changes are stored in memory only and do not survive an application reload.
 
+## Lab 9 — Optional Tasks
+
+The shared create and edit form checks for unsaved changes before navigation. A user can keep editing or discard the changes; successful saves close without a discard prompt. Saving in progress prevents accidental navigation away from the form.
+
+The planned native date picker and keyboard-controller integration are not yet implemented. The existing form uses a `KeyboardAvoidingView` with a `ScrollView` and text-input Next navigation. The planned `KeyboardProvider`, `KeyboardAwareScrollView`, and `KeyboardToolbar` would add keyboard-aware scrolling and toolbar controls, including dismissal of the iOS decimal keypad.
+
+To compare keyboard behavior on iOS and Android, open either form, focus Amount, and check that the active field and Save remain reachable. Once the planned toolbar is installed, repeat the check and test Previous, Next, and Done. Device behavior has not been verified as part of this documentation.
+
 ## Screenshots
 
 | Expenses tab | Statistics tab |
