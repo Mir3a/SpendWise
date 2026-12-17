@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
@@ -64,6 +64,8 @@ export default function HomeScreen() {
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const refreshInFlight = useRef(false);
   const isScreenMounted = useRef(false);
+  const requestVersion = useRef(0);
+  const hasLoaded = useRef(false);
 
   useEffect(() => {
     isScreenMounted.current = true;
@@ -75,18 +77,25 @@ export default function HomeScreen() {
     };
   }, []);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let ignore = false;
+    const request = ++requestVersion.current;
 
     async function loadExpenses() {
       try {
         const result = await fetchExpenses();
-        if (ignore) return;
+        if (ignore || request !== requestVersion.current) return;
 
         setExpenses(result);
+        hasLoaded.current = true;
         setStatus('ready');
       } catch (error) {
-        if (ignore) return;
+        if (ignore || request !== requestVersion.current) return;
+
+        if (hasLoaded.current) {
+          console.error('Could not reload expenses', error);
+          return;
+        }
 
         setErrorMessage(
           error instanceof Error && error.message ? error.message : 'Could not load expenses'
@@ -99,19 +108,21 @@ export default function HomeScreen() {
 
     return () => {
       ignore = true;
+      requestVersion.current++;
     };
-  }, [attempt]);
+  }, [attempt]));
 
   async function refresh() {
     // A ref blocks repeated pulls even before the refreshing state re-renders.
     if (!isScreenMounted.current || refreshInFlight.current) return;
 
     refreshInFlight.current = true;
+    const request = ++requestVersion.current;
     setRefreshing(true);
 
     try {
       const updatedExpenses = await fetchExpenses();
-      if (isScreenMounted.current) setExpenses(updatedExpenses);
+      if (isScreenMounted.current && request === requestVersion.current) setExpenses(updatedExpenses);
     } catch (error) {
       console.error('Could not refresh expenses', error);
     } finally {
@@ -123,6 +134,7 @@ export default function HomeScreen() {
   function confirmDelete(expense: Expense) {
     const message = `"${expense.name}" will be removed.`;
     const removeExpense = () => {
+      requestVersion.current++;
       setExpenses(list => list.filter(item => item.id !== expense.id));
     };
 

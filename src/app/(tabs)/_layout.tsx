@@ -1,10 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useSyncExternalStore } from 'react';
 
-import { expenses } from '@/data/expenses';
+import { getExpenseCount, subscribeToExpenseCount } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabLayout() {
   const theme = useTheme();
+  const expenseCount = useSyncExternalStore(subscribeToExpenseCount, getExpenseCount, getExpenseCount);
 
   return (
     <NativeTabs
@@ -19,8 +21,8 @@ export default function TabLayout() {
           sf={{ default: 'list.bullet', selected: 'list.bullet.rectangle.fill' }}
           md="receipt_long"
         />
-        <NativeTabs.Trigger.Badge hidden={expenses.length === 0}>
-          {String(expenses.length)}
+        <NativeTabs.Trigger.Badge hidden={expenseCount === 0}>
+          {String(expenseCount)}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="stats">

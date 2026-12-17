@@ -1,5 +1,5 @@
-import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,23 +15,26 @@ export default function StatisticsScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const hasLoaded = useRef(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
     async function load() {
       try {
         const result = await fetchExpenses();
         if (active) {
           setExpenses(result);
+          hasLoaded.current = true;
           setStatus('ready');
         }
-      } catch {
-        if (active) setStatus('error');
+      } catch (error) {
+        if (active && !hasLoaded.current) setStatus('error');
+        else if (active) console.error('Could not reload statistics', error);
       }
     }
     void load();
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt]));
 
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const average = expenses.length ? total / expenses.length : 0;
