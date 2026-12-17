@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
@@ -19,11 +19,10 @@ import EmptyState from '@/components/EmptyState';
 import ExpenseCard from '@/components/ExpenseCard';
 import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { fetchExpenses } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useExpensesStore } from '@/store/useExpensesStore';
 import type { Expense, ExpenseCategory } from '@/types';
 
-type LoadStatus = 'loading' | 'error' | 'ready';
 type ExpenseFilter = ExpenseCategory | 'All';
 type SortOption = 'default' | 'newest' | 'highest';
 
@@ -57,17 +56,16 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const [hasMounted, setHasMounted] = useState(Platform.OS !== 'web');
   const [contentWidth, setContentWidth] = useState<number | null>(null);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [status, setStatus] = useState<LoadStatus>('loading');
-  const [attempt, setAttempt] = useState(0);
-  const [errorMessage, setErrorMessage] = useState('');
+  const expenses = useExpensesStore((state) => state.expenses);
+  const status = useExpensesStore((state) => state.status);
+  const errorMessage = useExpensesStore((state) => state.errorMessage);
+  const load = useExpensesStore((state) => state.load);
+  const refreshExpenses = useExpensesStore((state) => state.refresh);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const refreshInFlight = useRef(false);
   const isScreenMounted = useRef(false);
-  const requestVersion = useRef(0);
-  const hasLoaded = useRef(false);
 
   useEffect(() => {
     isScreenMounted.current = true;
@@ -79,54 +77,15 @@ export default function HomeScreen() {
     };
   }, []);
 
-  useFocusEffect(useCallback(() => {
-    // Re-run this load when the user retries after an error.
-    void attempt;
-    let ignore = false;
-    const request = ++requestVersion.current;
-
-    async function loadExpenses() {
-      try {
-        const result = await fetchExpenses();
-        if (ignore || request !== requestVersion.current) return;
-
-        setExpenses(result);
-        hasLoaded.current = true;
-        setStatus('ready');
-      } catch (error) {
-        if (ignore || request !== requestVersion.current) return;
-
-        if (hasLoaded.current) {
-          console.error('Could not reload expenses', error);
-          return;
-        }
-
-        setErrorMessage(
-          error instanceof Error && error.message ? error.message : 'Could not load expenses'
-        );
-        setStatus('error');
-      }
-    }
-
-    void loadExpenses();
-
-    return () => {
-      ignore = true;
-      requestVersion.current++;
-    };
-  }, [attempt]));
-
   async function refresh() {
     // A ref blocks repeated pulls even before the refreshing state re-renders.
     if (!isScreenMounted.current || refreshInFlight.current) return;
 
     refreshInFlight.current = true;
-    const request = ++requestVersion.current;
     setRefreshing(true);
 
     try {
-      const updatedExpenses = await fetchExpenses();
-      if (isScreenMounted.current && request === requestVersion.current) setExpenses(updatedExpenses);
+      await refreshExpenses();
     } catch (error) {
       console.error('Could not refresh expenses', error);
     } finally {
@@ -138,8 +97,9 @@ export default function HomeScreen() {
   function confirmDelete(expense: Expense) {
     const message = `"${expense.name}" will be removed.`;
     const removeExpense = () => {
-      requestVersion.current++;
-      setExpenses(list => list.filter(item => item.id !== expense.id));
+      useExpensesStore.setState((state) => ({
+        expenses: state.expenses.filter((item) => item.id !== expense.id),
+      }));
     };
 
     if (Platform.OS === 'web') {
@@ -182,7 +142,7 @@ export default function HomeScreen() {
     { label: 'Categories', value: String(categoryCount) },
   ];
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View
         style={[
@@ -212,11 +172,7 @@ export default function HomeScreen() {
         </Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => {
-            setStatus('loading');
-            setErrorMessage('');
-            setAttempt(current => current + 1);
-          }}
+          onPress={() => void load()}
           style={({ pressed }) => [
             styles.retryButton,
             { backgroundColor: theme.primary },

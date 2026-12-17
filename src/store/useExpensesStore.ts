@@ -10,7 +10,17 @@ type ExpensesState = {
   status: LoadStatus;
   errorMessage: string | null;
   load: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
+
+let pendingFetch: Promise<Expense[]> | undefined;
+
+function fetchOnce(): Promise<Expense[]> {
+  if (!pendingFetch) {
+    pendingFetch = fetchExpenses().finally(() => { pendingFetch = undefined; });
+  }
+  return pendingFetch;
+}
 
 export const useExpensesStore = create<ExpensesState>()((set, get) => ({
   expenses: [],
@@ -20,7 +30,7 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
     if (get().status === 'loading') return;
     set({ status: 'loading', errorMessage: null });
     try {
-      const expenses = await fetchExpenses();
+      const expenses = await fetchOnce();
       set({ expenses: [...expenses], status: 'ready', errorMessage: null });
     } catch (error) {
       set({
@@ -28,5 +38,9 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
         errorMessage: error instanceof Error && error.message ? error.message : 'Could not load expenses',
       });
     }
+  },
+  refresh: async () => {
+    const expenses = await fetchOnce();
+    set({ expenses: [...expenses] });
   },
 }));
