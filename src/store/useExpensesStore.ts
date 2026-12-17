@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
-import { fetchExpenses } from '@/data/api';
+import { deleteExpense as deleteExpenseApi, fetchExpenses, saveExpense, updateExpense as updateExpenseApi } from '@/data/api';
 import type { Expense } from '@/types';
+import type { EditableExpenseFields } from '@/utils/expenseForm';
 
 export type LoadStatus = 'idle' | 'loading' | 'error' | 'ready';
 
@@ -11,13 +12,19 @@ type ExpensesState = {
   errorMessage: string | null;
   load: () => Promise<void>;
   refresh: () => Promise<void>;
+  addExpense: (input: Omit<Expense, 'id'>) => Promise<Expense>;
+  updateExpense: (id: string, input: EditableExpenseFields) => Promise<Expense>;
+  deleteExpense: (id: string) => Promise<void>;
 };
 
-let pendingFetch: Promise<Expense[]> | undefined;
+let mutationVersion = 0;
+let pendingFetch: Promise<{ expenses: Expense[]; version: number }> | undefined;
 
-function fetchOnce(): Promise<Expense[]> {
+function fetchOnce(): Promise<{ expenses: Expense[]; version: number }> {
   if (!pendingFetch) {
-    pendingFetch = fetchExpenses().finally(() => { pendingFetch = undefined; });
+    const version = mutationVersion;
+    pendingFetch = fetchExpenses().then((expenses) => ({ expenses, version }))
+      .finally(() => { pendingFetch = undefined; });
   }
   return pendingFetch;
 }
@@ -30,8 +37,9 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
     if (get().status === 'loading') return;
     set({ status: 'loading', errorMessage: null });
     try {
-      const expenses = await fetchOnce();
-      set({ expenses: [...expenses], status: 'ready', errorMessage: null });
+      let result;
+      do { result = await fetchOnce(); } while (result.version !== mutationVersion);
+      set({ expenses: [...result.expenses], status: 'ready', errorMessage: null });
     } catch (error) {
       set({
         status: 'error',
@@ -40,7 +48,25 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
     }
   },
   refresh: async () => {
-    const expenses = await fetchOnce();
-    set({ expenses: [...expenses] });
+    let result;
+    do { result = await fetchOnce(); } while (result.version !== mutationVersion);
+    set({ expenses: [...result.expenses] });
+  },
+  addExpense: async (input) => {
+    const created = await saveExpense(input);
+    mutationVersion++;
+    set((state) => ({ expenses: [created, ...state.expenses.filter((expense) => expense.id !== created.id)] }));
+    return created;
+  },
+  updateExpense: async (id, input) => {
+    const updated = await updateExpenseApi(id, input);
+    mutationVersion++;
+    set((state) => ({ expenses: state.expenses.map((expense) => expense.id === id ? updated : expense) }));
+    return updated;
+  },
+  deleteExpense: async (id) => {
+    await deleteExpenseApi(id);
+    mutationVersion++;
+    set((state) => ({ expenses: state.expenses.filter((expense) => expense.id !== id) }));
   },
 }));

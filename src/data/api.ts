@@ -53,6 +53,14 @@ export async function updateExpense(id: string, input: EditableExpenseFields): P
   return updated;
 }
 
+export async function deleteExpense(id: string): Promise<void> {
+  await wait(600);
+  const index = expenses.findIndex((expense) => expense.id === id);
+  if (index < 0) throw new Error('Expense not found.');
+  expenses.splice(index, 1);
+  listeners.forEach((listener) => listener());
+}
+
 export function getExpense(id: string): Expense | undefined {
   return expenses.find((expense) => expense.id === id);
 }

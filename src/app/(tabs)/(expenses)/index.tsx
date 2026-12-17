@@ -61,11 +61,13 @@ export default function HomeScreen() {
   const errorMessage = useExpensesStore((state) => state.errorMessage);
   const load = useExpensesStore((state) => state.load);
   const refreshExpenses = useExpensesStore((state) => state.refresh);
+  const deleteExpense = useExpensesStore((state) => state.deleteExpense);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const refreshInFlight = useRef(false);
   const isScreenMounted = useRef(false);
+  const deletingIds = useRef(new Set<string>());
 
   useEffect(() => {
     isScreenMounted.current = true;
@@ -96,22 +98,33 @@ export default function HomeScreen() {
 
   function confirmDelete(expense: Expense) {
     const message = `"${expense.name}" will be removed.`;
-    const removeExpense = () => {
-      useExpensesStore.setState((state) => ({
-        expenses: state.expenses.filter((item) => item.id !== expense.id),
-      }));
+    const removeExpense = async () => {
+      if (deletingIds.current.has(expense.id)) return;
+      deletingIds.current.add(expense.id);
+      try {
+        await deleteExpense(expense.id);
+      } catch (error) {
+        console.error('Could not delete expense', error);
+        if (Platform.OS === 'web') {
+          if (typeof window !== 'undefined') window.alert('Could not delete expense. Please try again.');
+        } else {
+          Alert.alert('Could not delete expense', 'Please try again.');
+        }
+      } finally {
+        deletingIds.current.delete(expense.id);
+      }
     };
 
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && window.confirm(`Delete expense?\n\n${message}`)) {
-        removeExpense();
+        void removeExpense();
       }
       return;
     }
 
     Alert.alert('Delete expense?', message, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: removeExpense },
+      { text: 'Delete', style: 'destructive', onPress: () => { void removeExpense(); } },
     ], { cancelable: true });
   }
 

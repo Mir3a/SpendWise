@@ -4,8 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import EmptyState from '@/components/EmptyState';
 import ExpenseForm from '@/components/ExpenseForm';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { getExpense, updateExpense } from '@/data/api';
+import { getExpense } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useExpensesStore } from '@/store/useExpensesStore';
 import { toEditableExpense, toFormValues } from '@/utils/expenseForm';
 import type { ExpenseFormValues } from '@/utils/validateExpense';
 
@@ -13,6 +14,7 @@ export default function EditExpenseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
+  const updateExpense = useExpensesStore((state) => state.updateExpense);
   const expense = typeof id === 'string' ? getExpense(id) : undefined;
   function closeModal() {
     if (router.canGoBack()) router.back();
