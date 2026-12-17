@@ -129,6 +129,70 @@ The planned native date picker and keyboard-controller integration are not yet i
 
 To compare keyboard behavior on iOS and Android, open either form, focus Amount, and check that the active field and Save remain reachable. Once the planned toolbar is installed, repeat the check and test Previous, Next, and Done. Device behavior has not been verified as part of this documentation.
 
+## Lab 10 — State Management
+
+SpendWise plans to use Zustand for shared expense data across screens. Screen-specific interactions and temporary form values will remain local; each create or edit form instance will keep its own state. This is a plan: Zustand and the store are not implemented yet.
+
+### State Mapping
+
+The application currently has 20 `useState` declarations. The table also includes other state sources and coordination refs. The Home Screen and Statistics each load separate copies of API expenses with `useFocusEffect`, while Details keeps a selected-record snapshot; these copies are candidates for consolidation.
+
+| State | Purpose | Current Location | Used By | Planned Scope |
+| --- | --- | --- | --- | --- |
+| `hasMounted` | Delay responsive web layout until hydration | Expenses Home Screen | Responsive FlatList | Local |
+| `contentWidth` | Measure list content width | Expenses Home Screen | Card width calculation | Local |
+| `expenses` | Loaded records and temporary local deletions | Expenses Home Screen | List and summary | Global expense dataset; deletion behavior to be redesigned |
+| `status` | Initial loading, error, or ready state | Expenses Home Screen | Loading and error UI | Global loading status |
+| `attempt` | Trigger a retry of loading | Expenses Home Screen | Focus-based loading | Local for now; may disappear with store actions |
+| `errorMessage` | Explain a loading failure | Expenses Home Screen | Error UI | Global loading error if needed |
+| `refreshing` | Show pull-to-refresh progress | Expenses Home Screen | FlatList | Local interaction state |
+| `filter` | Select a category filter | Expenses Home Screen | Visible list | Local |
+| `sortBy` | Select list ordering | Expenses Home Screen | Sorted list | Local |
+| `expenses` | Separate loaded record copy | Statistics screen | Statistics dashboard | Consolidate into global expense dataset |
+| `status` | Statistics loading, error, or ready state | Statistics screen | Dashboard loading and error UI | Consolidate shared loading status |
+| `attempt` | Trigger a statistics retry | Statistics screen | Focus-based loading | Local for now; may disappear with store actions |
+| `snapshot` | Selected ID and expense refreshed on focus | Expense Details route | Details and header | Replace record copy with global selector |
+| `form` | Name, amount, category, date, description and switch values | ExpenseForm | Each create or edit form | Local per form instance |
+| `initialSnapshot` | Original values for dirty comparison | ExpenseForm | Unsaved-changes guard | Local per form instance |
+| `submitted` | Reveal validation errors after first submit | ExpenseForm | Form validation UI | Local |
+| `saving` | Track active form submission | ExpenseForm | Submit and Cancel controls | Local |
+| `allowExit` | Permit navigation after save or discard | ExpenseForm | Unsaved-changes guard | Local |
+| `saveError` | Explain submission failure | ExpenseForm | Form error UI | Local |
+| `hasMounted` | Keep initial web theme consistent during hydration | `useTheme` hook | Theme consumers | Local hook state |
+| `expenses`, `nextId`, `listeners` | Mutable in-memory records, ID generation, and count subscriptions | `src/data/api.ts` module | API callers and tab badge | Shared API data source today; store will coordinate it |
+| `expenseCount` | External-store snapshot of API count | Tabs layout | Expenses tab badge | Derived from global expenses |
+| `refreshInFlight`, `isScreenMounted`, `requestVersion`, `hasLoaded` | Coordinate requests, lifecycle and stale results | Expenses Home Screen refs | Loading and refresh | Local coordination; review when store actions replace fetching |
+| `hasLoaded` | Keep existing statistics visible during reload | Statistics screen ref | Focus-based loading | Local coordination; review with store actions |
+| `savingRef`, `dialogOpenRef`, `mountedRef` | Guard duplicate saves, dialogs and unmounted updates | ExpenseForm refs | Form submission and navigation | Local per form instance |
+| `nameRef`, `dateRef`, `descriptionRef`, `amountRef` | Input focus handles | ExpenseForm refs | Keyboard navigation | Local per form instance |
+| `scheme`, viewport width, safe-area insets and route parameters | System appearance, layout and navigation inputs | React Native, safe-area and Router hooks | Theme and screens | External platform/navigation state |
+
+There is currently no app-defined reducer or Context state. The native date picker and keyboard-controller optional tasks are not implemented, so there is no date-picker visibility, temporary picker selection, or keyboard-controller UI state to map.
+
+### Derived Values
+
+| Derived value | Source data | Used By | Why it need not be stored separately |
+| --- | --- | --- | --- |
+| Total Spending | Loaded expense amounts | Home and Statistics | Sum of current expenses |
+| Average Expense | Total and expense count | Home and Statistics | Total divided by count with an empty-data guard |
+| Expense Count | Loaded expense array | Home and Statistics | Array length |
+| Unique Category Count | Loaded expense categories | Home and Statistics | Size of the category set |
+| Spending by Category | Expense categories and amounts | Statistics | Grouped sums and percentages |
+| Highest Expense | Expense amounts | Statistics | Maximum of current records |
+| Filtered Expenses | Expenses and `filter` | Home | Filter the current records |
+| Sorted Expenses | Filtered expenses and `sortBy` | Home | Sort a copy of the filtered records |
+| Related Expenses | Selected expense category and API records | Expense Details | Filter records by category and exclude the selected ID |
+| Selected Expense by ID | Route ID and API records | Details and Edit | Look up the matching record; Details currently caches a snapshot |
+| Tab Badge Count | API records | Tabs layout | Length of the shared dataset; currently exposed through a subscription |
+| Validation Errors | Form values and today's local date | ExpenseForm | Recalculate with the pure validation function |
+| Unsaved Changes / Dirty Form Status | `form` and `initialSnapshot` | ExpenseForm | Compare current and initial values |
+
+### Planned Zustand Store
+
+The proposed store location is `src/store/useExpensesStore.ts`. It will hold `expenses: Expense[]`, `status: 'idle' | 'loading' | 'error' | 'ready'`, and, if needed, `errorMessage: string | null`. Planned actions are `load()`, `refresh()`, `addExpense()`, `updateExpense()`, and `deleteExpense()`, with a `useExpense(id)` selector hook.
+
+The store is planned to become the only application layer that calls the simulated expense API. Home, Details, Edit, Statistics, related-expense views, and the tab badge can then derive their data from one shared source. Today multiple screens fetch separately: Statistics refreshes after changes, Details refreshes its snapshot on focus, and the badge has its own count subscription. Centralizing the dataset is intended to reduce duplicate fetching and synchronization problems so changes propagate across screens automatically.
+
 ## Screenshots
 
 | Expenses tab | Statistics tab |
