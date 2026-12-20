@@ -1,7 +1,6 @@
 import { Link } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useShallow } from 'zustand/react/shallow';
 
 import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
@@ -16,12 +15,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const { currency, setCurrency } = useSettings();
   const insets = useSafeAreaInsets();
-  const { expenses, status } = useExpensesStore(useShallow((state) => ({
-    expenses: state.expenses,
-    status: state.status,
-  })));
-  const errorMessage = useExpensesStore((state) => state.errorMessage);
-  const load = useExpensesStore((state) => state.load);
+  const expenses = useExpensesStore((state) => state.expenses);
 
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const average = expenses.length ? total / expenses.length : 0;
@@ -73,20 +67,7 @@ export default function StatisticsScreen() {
           <Text style={[styles.label, { color: theme.muted }]}>1 EUR = 1.95583 KM</Text>
         </View>
 
-        {status === 'idle' || status === 'loading' ? (
-          <View style={styles.state}>
-            <ActivityIndicator color={theme.primary} />
-            <Text style={[styles.subtitle, { color: theme.muted }]}>Loading spending data...</Text>
-          </View>
-        ) : status === 'error' ? (
-          <View style={styles.state}>
-            <Text accessibilityRole="alert" style={[styles.subtitle, { color: theme.text }]}>{errorMessage || 'Could not load spending data.'}</Text>
-            <Pressable accessibilityRole="button" onPress={() => void load()}
-              style={({ pressed }) => [styles.button, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try Again</Text>
-            </Pressable>
-          </View>
-        ) : expenses.length === 0 ? (
+        {expenses.length === 0 ? (
           <EmptyState title="No spending data yet" message="Add an expense to see your spending statistics." />
         ) : (
           <>
@@ -150,7 +131,6 @@ const styles = StyleSheet.create({
   heading: { gap: Spacing.xs },
   title: { fontSize: FontSize.hero, fontWeight: '700' },
   subtitle: { fontSize: FontSize.body },
-  state: { alignItems: 'center', justifyContent: 'center', gap: Spacing.md, paddingVertical: Spacing.xl },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   summaryCard: { flexBasis: '48%', flexGrow: 1, minWidth: 0, borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.xs },
   label: { fontSize: FontSize.small },
@@ -169,7 +149,5 @@ const styles = StyleSheet.create({
   expenseName: { fontSize: FontSize.body, fontWeight: '700' },
   link: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   linkText: { fontSize: FontSize.body, fontWeight: '600', textDecorationLine: 'underline' },
-  button: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, borderRadius: Radius.md },
-  buttonText: { fontSize: FontSize.body, fontWeight: '600' },
   pressed: { opacity: 0.6 },
 });

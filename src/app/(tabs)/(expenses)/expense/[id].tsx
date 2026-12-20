@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '@/components/EmptyState';
 import ExpenseDetails from '@/components/ExpenseDetails';
-import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpense, useExpensesStore } from '@/store/useExpensesStore';
 
@@ -17,9 +17,6 @@ export default function ExpenseRoute() {
   const router = useRouter();
   const expense = useExpense(typeof id === 'string' ? id : '');
   const expenses = useExpensesStore((state) => state.expenses);
-  const status = useExpensesStore((state) => state.status);
-  const errorMessage = useExpensesStore((state) => state.errorMessage);
-  const load = useExpensesStore((state) => state.load);
   const relatedExpenses = expense ? expenses.filter((item) => item.category === expense.category && item.id !== expense.id) : [];
   const categoryName = typeof category === 'string' ? category.trim() : '';
   const originNote = from === 'filter'
@@ -33,8 +30,8 @@ export default function ExpenseRoute() {
   return (
     <>
       <Stack.Screen options={{
-        title: status === 'ready' ? expense?.name ?? 'Expense not found' : 'Expense Details',
-        headerRight: status === 'ready' && expense ? () => (
+        title: expense?.name ?? 'Expense not found',
+        headerRight: expense ? () => (
           <Pressable accessibilityRole="button" accessibilityLabel="Edit expense"
             onPress={() => router.push({ pathname: '/edit-expense/[id]', params: { id: expense.id } })}
             style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
@@ -42,19 +39,7 @@ export default function ExpenseRoute() {
           </Pressable>
         ) : undefined,
       }} />
-      {status === 'idle' || status === 'loading' ? (
-        <View style={[styles.state, { backgroundColor: theme.background }]} accessibilityState={{ busy: true }}>
-          <ActivityIndicator color={theme.primary} />
-          <Text style={[styles.message, { color: theme.muted }]}>Loading expense...</Text>
-        </View>
-      ) : status === 'error' ? (
-        <View style={[styles.state, { backgroundColor: theme.background }]}>
-          <Text accessibilityRole="alert" style={[styles.message, { color: theme.text }]}>{errorMessage || 'Could not load expense.'}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void load()} style={[styles.retry, { backgroundColor: theme.primary }]}>
-            <Text style={[styles.retryText, { color: theme.onPrimary }]}>Try Again</Text>
-          </Pressable>
-        </View>
-      ) : expense ? (
+      {expense ? (
         <ExpenseDetails
           expense={expense}
           relatedExpenses={relatedExpenses}
@@ -75,10 +60,6 @@ export default function ExpenseRoute() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: Spacing.md },
-  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.md, padding: Spacing.md },
-  message: { fontSize: FontSize.body, textAlign: 'center' },
-  retry: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.lg, borderRadius: Radius.md },
-  retryText: { fontSize: FontSize.body, fontWeight: '600' },
   edit: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.sm },
   editText: { fontSize: FontSize.body, fontWeight: '600' },
   pressed: { opacity: 0.6 },

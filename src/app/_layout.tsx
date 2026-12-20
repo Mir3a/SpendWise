@@ -23,22 +23,14 @@
  */
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 
 import { SettingsProvider } from '@/context/SettingsContext';
 import { useHeaderOptions } from '@/hooks/use-header-options';
-import { useExpensesStore } from '@/store/useExpensesStore';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
-  const load = useExpensesStore((state) => state.load);
-
-  useEffect(() => {
-    if (useExpensesStore.getState().status === 'idle') void load();
-  }, [load]);
-
   return (
     <SettingsProvider>
       <StatusBar style="auto" />

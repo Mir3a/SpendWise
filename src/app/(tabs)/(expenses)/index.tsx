@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Platform,
@@ -60,44 +59,15 @@ export default function HomeScreen() {
   const [hasMounted, setHasMounted] = useState(Platform.OS !== 'web');
   const [contentWidth, setContentWidth] = useState<number | null>(null);
   const expenses = useExpensesStore((state) => state.expenses);
-  const status = useExpensesStore((state) => state.status);
-  const errorMessage = useExpensesStore((state) => state.errorMessage);
-  const load = useExpensesStore((state) => state.load);
-  const refreshExpenses = useExpensesStore((state) => state.refresh);
   const deleteExpense = useExpensesStore((state) => state.deleteExpense);
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
   const [sortBy, setSortBy] = useState<SortOption>('default');
-  const refreshInFlight = useRef(false);
-  const isScreenMounted = useRef(false);
   const deletingIds = useRef(new Set<string>());
 
   useEffect(() => {
-    isScreenMounted.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Hydration requires a post-mount layout pass.
     setHasMounted(true);
-
-    return () => {
-      isScreenMounted.current = false;
-    };
   }, []);
-
-  async function refresh() {
-    // A ref blocks repeated pulls even before the refreshing state re-renders.
-    if (!isScreenMounted.current || refreshInFlight.current) return;
-
-    refreshInFlight.current = true;
-    setRefreshing(true);
-
-    try {
-      await refreshExpenses();
-    } catch (error) {
-      console.error('Could not refresh expenses', error);
-    } finally {
-      refreshInFlight.current = false;
-      if (isScreenMounted.current) setRefreshing(false);
-    }
-  }
 
   function confirmDelete(expense: Expense) {
     const message = `"${expense.name}" will be removed.`;
@@ -158,56 +128,11 @@ export default function HomeScreen() {
     { label: 'Categories', value: String(categoryCount) },
   ];
 
-  if (status === 'idle' || status === 'loading') {
-    return (
-      <View
-        style={[
-          styles.screen,
-          styles.stateContainer,
-          { backgroundColor: theme.background, paddingBottom: Spacing.md + insets.bottom },
-        ]}
-        accessibilityState={{ busy: true }}
-      >
-        <ActivityIndicator size="large" color={theme.primary} accessibilityLabel="Loading expenses" />
-        <Text style={[styles.statusText, { color: theme.muted }]}>Loading expenses...</Text>
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View
-        style={[
-          styles.screen,
-          styles.stateContainer,
-          { backgroundColor: theme.background, paddingBottom: Spacing.md + insets.bottom },
-        ]}
-      >
-        <Text style={[styles.statusText, { color: theme.text }]} accessibilityRole="alert">
-          {errorMessage}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void load()}
-          style={({ pressed }) => [
-            styles.retryButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.retryLabel, { color: theme.onPrimary }]}>Try again</Text>
-        </Pressable>
-      </View>
-    );
-  }
-
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
     <FlatList
       key={columns}
       data={sortedExpenses}
-      refreshing={refreshing}
-      onRefresh={refresh}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? styles.columns : undefined}
       keyExtractor={(expense) => expense.id}
@@ -323,22 +248,6 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  stateContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.md,
-    padding: Spacing.lg,
-  },
-  statusText: { fontSize: FontSize.body, textAlign: 'center' },
-  retryButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    borderRadius: Radius.md,
-    borderCurve: 'continuous',
-  },
-  retryLabel: { fontSize: FontSize.body, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   floatingButton: {
     position: 'absolute', right: Spacing.md, height: floatingButtonHeight,

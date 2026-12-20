@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '@/components/EmptyState';
 import ExpenseForm from '@/components/ExpenseForm';
@@ -15,9 +15,6 @@ export default function EditExpenseScreen() {
   const theme = useTheme();
   const updateExpense = useExpensesStore((state) => state.updateExpense);
   const expense = useExpense(typeof id === 'string' ? id : '');
-  const status = useExpensesStore((state) => state.status);
-  const errorMessage = useExpensesStore((state) => state.errorMessage);
-  const load = useExpensesStore((state) => state.load);
   function closeModal() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -25,24 +22,6 @@ export default function EditExpenseScreen() {
   async function submit(values: ExpenseFormValues) {
     if (!expense) throw new Error('Expense not found.');
     await updateExpense(expense.id, toEditableExpense(values));
-  }
-  if (status === 'idle' || status === 'loading') {
-    return (
-      <View style={[styles.state, { backgroundColor: theme.background }]} accessibilityState={{ busy: true }}>
-        <ActivityIndicator color={theme.primary} />
-        <Text style={[styles.message, { color: theme.muted }]}>Loading expense...</Text>
-      </View>
-    );
-  }
-  if (status === 'error') {
-    return (
-      <View style={[styles.state, { backgroundColor: theme.background }]}>
-        <Text accessibilityRole="alert" style={[styles.message, { color: theme.text }]}>{errorMessage || 'Could not load expense.'}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void load()} style={[styles.button, { backgroundColor: theme.primary }]}>
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try Again</Text>
-        </Pressable>
-      </View>
-    );
   }
   if (!expense) {
     return (
@@ -62,8 +41,6 @@ export default function EditExpenseScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: Spacing.lg },
-  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.md, padding: Spacing.md },
-  message: { fontSize: FontSize.body, textAlign: 'center' },
   button: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, padding: Spacing.md },
   buttonText: { fontSize: FontSize.body, fontWeight: '600' },
 });
