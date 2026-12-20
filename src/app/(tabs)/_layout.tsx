@@ -1,12 +1,11 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useSyncExternalStore } from 'react';
 
-import { getExpenseCount, subscribeToExpenseCount } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useExpensesStore } from '@/store/useExpensesStore';
 
 export default function TabLayout() {
   const theme = useTheme();
-  const expenseCount = useSyncExternalStore(subscribeToExpenseCount, getExpenseCount, getExpenseCount);
+  const expenseCount = useExpensesStore((state) => state.expenses.length);
 
   return (
     <NativeTabs
