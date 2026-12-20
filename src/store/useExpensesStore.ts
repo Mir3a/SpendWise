@@ -1,4 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { deleteExpense as deleteExpenseApi, fetchExpenses, saveExpense, updateExpense as updateExpenseApi } from '@/data/api';
 import type { Expense } from '@/types';
@@ -8,6 +10,7 @@ export type LoadStatus = 'idle' | 'loading' | 'error' | 'ready';
 
 type ExpensesState = {
   expenses: Expense[];
+  hydrated: boolean;
   status: LoadStatus;
   errorMessage: string | null;
   load: () => Promise<void>;
@@ -29,8 +32,9 @@ function fetchOnce(): Promise<{ expenses: Expense[]; version: number }> {
   return pendingFetch;
 }
 
-export const useExpensesStore = create<ExpensesState>()((set, get) => ({
+export const useExpensesStore = create<ExpensesState>()(persist((set, get) => ({
   expenses: [],
+  hydrated: false,
   status: 'idle',
   errorMessage: null,
   load: async () => {
@@ -69,6 +73,11 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
     mutationVersion++;
     set((state) => ({ expenses: state.expenses.filter((expense) => expense.id !== id) }));
   },
+}), {
+  name: 'spendwise-expenses',
+  storage: createJSONStorage(() => AsyncStorage),
+  partialize: (state) => ({ expenses: state.expenses }),
+  version: 1,
 }));
 
 export function useExpense(id: string): Expense | undefined {
