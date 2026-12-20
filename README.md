@@ -216,6 +216,31 @@ The root `SettingsProvider` shares a session-only currency preference through `u
 
 The Expenses tab selects the total expense count directly from the Zustand store, without a separate stored count or independent API request. Adding or deleting an expense updates the badge, and the badge is hidden when the store has no expenses. Filters and currency preferences do not affect the count.
 
+## Saved on the device
+
+Local persistence is planned; it is not implemented yet. SpendWise will use Zustand persist middleware with AsyncStorage to save expense data on the device. Calculated values will be regenerated from stored expenses to avoid duplicated or outdated information. The currency preference is managed separately by React Context and is a candidate for a later optional persistence task.
+
+| State / Data | Save on device? | Reason |
+| --- | --- | --- |
+| Expenses array, including existing, created and edited expenses | Yes | Keep the current records and their changes between sessions; deleted records should remain deleted. |
+| Currency preference (KM/BAM or EUR) | Yes, planned optional task | Remember the user's display preference across sessions. |
+| Total spending and average expense | No | Calculate from the current expense amounts. |
+| Category totals, percentages and category count | No | Derive from the current expenses. |
+| Highest expense and related expenses | No | Find from the current expenses. |
+| Expense count and tab badge | No | Derive from the length of the expense array. |
+| Filtered and sorted expense lists | No | Derive from expenses and the current filter and sort option. |
+| Selected category filter and sorting option | No | Temporary screen preferences for the current session. |
+| Form input values and initial snapshot | No | Temporary editing and unsaved-changes state. |
+| Validation errors and submission flag | No | Validation errors are calculated from form values; the submission flag is temporary UI state. |
+| Loading status, refreshing and saving state | No | Describe operations in the current session only. |
+| Loading and save error messages | No | Temporary feedback that may become outdated. |
+| Hydration and mount flags | No | Runtime state recreated when the app or screen starts. |
+| Navigation state and route parameters | No | Managed by Expo Router during navigation. |
+| Layout measurements, window dimensions and safe-area insets | No | Obtained or recalculated for the current device and window. |
+| System appearance and theme | No | Follow the device's current system appearance. |
+| Request, deletion, dialog, focus and form-exit guards | No | Temporary coordination and input references for active interactions. |
+| Simulated API listeners, request bookkeeping and ID counter | No | Runtime implementation details; future persistence must avoid ID collisions when creating records. |
+
 ## Screenshots
 
 | Expenses tab | Statistics tab |
