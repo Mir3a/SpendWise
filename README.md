@@ -133,6 +133,10 @@ To compare keyboard behavior on iOS and Android, open either form, focus Amount,
 
 SpendWise plans to use Zustand for shared expense data across screens. Screen-specific interactions and temporary form values will remain local; each create or edit form instance will keep its own state. This is a plan: Zustand and the store are not implemented yet.
 
+### Task 7 — Stable Zustand Selectors
+
+A Zustand selector that returns a new object on every call can cause an infinite render loop because React sees a different reference each time, while useShallow reuses the previous result when its top-level values are unchanged.
+
 ### State Mapping
 
 The application currently has 20 `useState` declarations. The table also includes other state sources and coordination refs. The Home Screen and Statistics each load separate copies of API expenses with `useFocusEffect`, while Details keeps a selected-record snapshot; these copies are candidates for consolidation.

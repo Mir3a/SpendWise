@@ -1,42 +1,24 @@
-import { Link, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { Link } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
+import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { fetchExpenses } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { useExpensesStore } from '@/store/useExpensesStore';
 import type { Expense, ExpenseCategory } from '@/types';
 import { formatDate } from '@/utils/format';
 
 export default function StatisticsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
-  const [attempt, setAttempt] = useState(0);
-  const hasLoaded = useRef(false);
-
-  useFocusEffect(useCallback(() => {
-    // Re-run this load when the user retries after an error.
-    void attempt;
-    let active = true;
-    async function load() {
-      try {
-        const result = await fetchExpenses();
-        if (active) {
-          setExpenses(result);
-          hasLoaded.current = true;
-          setStatus('ready');
-        }
-      } catch (error) {
-        if (active && !hasLoaded.current) setStatus('error');
-        else if (active) console.error('Could not reload statistics', error);
-      }
-    }
-    void load();
-    return () => { active = false; };
-  }, [attempt]));
+  const { expenses, status } = useExpensesStore(useShallow((state) => ({
+    expenses: state.expenses,
+    status: state.status,
+  })));
+  const errorMessage = useExpensesStore((state) => state.errorMessage);
+  const load = useExpensesStore((state) => state.load);
 
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const average = expenses.length ? total / expenses.length : 0;
@@ -68,23 +50,21 @@ export default function StatisticsScreen() {
           <Text style={[styles.subtitle, { color: theme.muted }]}>Understand where your money goes.</Text>
         </View>
 
-        {status === 'loading' ? (
+        {status === 'idle' || status === 'loading' ? (
           <View style={styles.state}>
             <ActivityIndicator color={theme.primary} />
             <Text style={[styles.subtitle, { color: theme.muted }]}>Loading spending data...</Text>
           </View>
         ) : status === 'error' ? (
           <View style={styles.state}>
-            <Text style={[styles.subtitle, { color: theme.text }]}>Could not load spending data.</Text>
-            <Pressable accessibilityRole="button" onPress={() => { setStatus('loading'); setAttempt((value) => value + 1); }}
+            <Text accessibilityRole="alert" style={[styles.subtitle, { color: theme.text }]}>{errorMessage || 'Could not load spending data.'}</Text>
+            <Pressable accessibilityRole="button" onPress={() => void load()}
               style={({ pressed }) => [styles.button, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
-              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Retry</Text>
+              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>Try Again</Text>
             </Pressable>
           </View>
         ) : expenses.length === 0 ? (
-          <View style={styles.state}>
-            <Text style={[styles.subtitle, { color: theme.muted }]}>No spending data yet.</Text>
-          </View>
+          <EmptyState title="No spending data yet" message="Add an expense to see your spending statistics." />
         ) : (
           <>
             <View style={styles.grid}>
