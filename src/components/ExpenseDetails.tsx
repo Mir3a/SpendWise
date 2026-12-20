@@ -3,7 +3,9 @@ import { ScrollView, Image, Pressable, Text, View, StyleSheet } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
+import { convertFromBam, currencyLabel, formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/format';
 import type { Expense } from '@/types';
 
@@ -16,11 +18,12 @@ type ExpenseDetailsProps = {
 
 export default function ExpenseDetails({ expense, relatedExpenses = [], originNote, onBack }: ExpenseDetailsProps) {
   const theme = useTheme();
+  const { currency } = useSettings();
   const insets = useSafeAreaInsets();
   const description = expense.description?.trim();
   const receiptPhotoUrl = expense.receiptPhotoUrl?.trim();
   const summaries = [
-    { label: 'Amount (KM)', value: expense.amount.toFixed(2) },
+    { label: `Amount (${currencyLabel(currency)})`, value: convertFromBam(expense.amount, currency).toFixed(2) },
     { label: 'Category', value: expense.category },
     { label: 'Date', value: formatDate(expense.date) },
   ];
@@ -105,7 +108,7 @@ export default function ExpenseDetails({ expense, relatedExpenses = [], originNo
                 accessibilityRole="link"
                 accessibilityLabel={
                   relatedExpense.name + ', ' + relatedExpense.category + ', ' +
-                  relatedExpense.amount.toFixed(2) + ' KM'
+                  formatCurrency(relatedExpense.amount, currency)
                 }
                 style={({ pressed }) => [
                   styles.relatedRow,
@@ -118,7 +121,7 @@ export default function ExpenseDetails({ expense, relatedExpenses = [], originNo
                   <Text style={[styles.originNote, { color: theme.muted }]}>{relatedExpense.category}</Text>
                 </View>
                 <Text style={[styles.relatedAmount, { color: theme.text }]}>
-                  {relatedExpense.amount.toFixed(2)} KM
+                  {formatCurrency(relatedExpense.amount, currency)}
                 </Text>
                 <Text style={[styles.chevron, { color: theme.muted }]} accessible={false}>
                   {'\u203a'}

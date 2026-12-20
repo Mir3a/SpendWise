@@ -2,7 +2,9 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
+import { formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/format';
 import type { Expense } from '@/types';
 
@@ -15,7 +17,8 @@ type ExpenseCardProps = {
 
 export default function ExpenseCard({ expense, style, onPress, onLongPress }: ExpenseCardProps) {
   const theme = useTheme();
-  const amountLabel = expense.amount.toFixed(2) + ' KM';
+  const { currency } = useSettings();
+  const amountLabel = formatCurrency(expense.amount, currency);
   const dateLabel = formatDate(expense.date);
 
   return (

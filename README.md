@@ -80,6 +80,8 @@ npm run lint
 - [x] Dynamic spending statistics
 - [x] Stable Zustand selectors using useShallow
 - [x] Centralized error and refresh handling
+- [x] Session-based BAM and EUR display preference
+- [x] Dynamic expense tab badge derived from Zustand
 - [ ] Permanently delete expenses
 - [ ] Camera/gallery receipt attachment
 - [ ] User authentication
@@ -171,13 +173,14 @@ The original Task 1 inventory has been updated to reflect the completed migratio
 | `hasMounted` | Keep initial web theme consistent during hydration | `useTheme` hook | Theme consumers | Local hook state |
 | `expenses`, `nextId`, `listeners` | Simulated server records, ID generation, and API subscriptions | `src/data/api.ts` module | Store actions | In-memory API source |
 | `expenseCount` | Count selected from shared expenses | Tabs layout | Expenses tab badge | Derived |
+| `currency` | Display currency preference | React Context settings provider | Screens and components | Shared across screens for the current session |
 | `refreshInFlight`, `isScreenMounted`, `deletingIds` | Guard refresh, lifecycle and repeated deletion | Expenses Home Screen refs | Refresh and deletion | Local coordination |
 | `pendingFetch`, `mutationVersion` | Deduplicate loads and protect against stale fetches | Zustand store module | Store actions | Store request coordination |
 | `savingRef`, `dialogOpenRef`, `mountedRef` | Guard duplicate saves, dialogs and unmounted updates | ExpenseForm refs | Form submission and navigation | Local per form instance |
 | `nameRef`, `dateRef`, `descriptionRef`, `amountRef` | Input focus handles | ExpenseForm refs | Keyboard navigation | Local per form instance |
 | `scheme`, viewport width, safe-area insets and route parameters | System appearance, layout and navigation inputs | React Native, safe-area and Router hooks | Theme and screens | External platform/navigation state |
 
-There is currently no app-defined reducer or Context state. The native date picker and keyboard-controller optional tasks are not implemented, so there is no date-picker visibility, temporary picker selection, or keyboard-controller UI state to map.
+There is currently no app-defined reducer. The native date picker and keyboard-controller optional tasks are not implemented, so there is no date-picker visibility, temporary picker selection, or keyboard-controller UI state to map.
 
 ### Derived Values
 
@@ -202,6 +205,16 @@ There is currently no app-defined reducer or Context state. The native date pick
 The store in `src/store/useExpensesStore.ts` holds `expenses: Expense[]`, `status: 'idle' | 'loading' | 'error' | 'ready'`, and `errorMessage: string | null`. It exposes `load()`, `refresh()`, `addExpense()`, `updateExpense()`, and `deleteExpense()`, along with the `useExpense(id)` selector hook.
 
 The store is the application layer that calls the simulated API. Home, Details, Edit, Statistics, related-expense views, and the tab badge derive their data from the shared store. This reduces duplicate fetching and synchronization problems. Immutable updates give subscribers new array references when records change; `useShallow` keeps combined selector results stable when their top-level values do not change.
+
+## Lab 10 — Optional Tasks
+
+### Currency Preferences with React Context
+
+The root `SettingsProvider` shares a session-only currency preference through `useSettings`. Users can switch between BAM (displayed as KM) and EUR in Statistics; monetary displays update throughout the app using the fixed rate of 1 EUR = 1.95583 BAM. Expense amounts and form input remain in BAM, and changing the preference never modifies stored records. The preference resets to BAM on a full reload.
+
+### Dynamic Expense Badge with Zustand
+
+The Expenses tab selects the total expense count directly from the Zustand store, without a separate stored count or independent API request. Adding or deleting an expense updates the badge, and the badge is hidden when the store has no expenses. Filters and currency preferences do not affect the count.
 
 ## Screenshots
 

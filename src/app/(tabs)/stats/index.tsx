@@ -1,17 +1,20 @@
 import { Link } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import EmptyState from '@/components/EmptyState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpensesStore } from '@/store/useExpensesStore';
 import type { Expense, ExpenseCategory } from '@/types';
+import { formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/format';
 
 export default function StatisticsScreen() {
   const theme = useTheme();
+  const { currency, setCurrency } = useSettings();
   const insets = useSafeAreaInsets();
   const { expenses, status } = useExpensesStore(useShallow((state) => ({
     expenses: state.expenses,
@@ -32,9 +35,9 @@ export default function StatisticsScreen() {
     undefined
   );
   const statistics = [
-    { label: 'Total Spending', value: `${total.toFixed(2)} KM` },
+    { label: 'Total Spending', value: formatCurrency(total, currency) },
     { label: 'Number of Expenses', value: String(expenses.length) },
-    { label: 'Average Expense', value: `${average.toFixed(2)} KM` },
+    { label: 'Average Expense', value: formatCurrency(average, currency) },
     { label: 'Categories Used', value: String(categories.length) },
   ];
 
@@ -48,6 +51,26 @@ export default function StatisticsScreen() {
         <View style={styles.heading}>
           <Text style={[styles.title, { color: theme.text }]}>Spending Statistics</Text>
           <Text style={[styles.subtitle, { color: theme.muted }]}>Understand where your money goes.</Text>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View style={styles.heading}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Display Currency</Text>
+            <Text style={[styles.label, { color: theme.muted }]}>Choose how your spending amounts are displayed.</Text>
+          </View>
+          <View style={styles.currencyRow}>
+            <Text style={[styles.currencyChoice, { color: currency === 'BAM' ? theme.text : theme.muted }]}>KM (BAM)</Text>
+            <Switch
+              value={currency === 'EUR'}
+              onValueChange={(enabled) => setCurrency(enabled ? 'EUR' : 'BAM')}
+              accessibilityLabel="Display currency"
+              accessibilityHint="Switch between BAM and EUR"
+              trackColor={{ false: theme.border, true: theme.primary }}
+              ios_backgroundColor={theme.border}
+            />
+            <Text style={[styles.currencyChoice, { color: currency === 'EUR' ? theme.text : theme.muted }]}>EUR (€)</Text>
+          </View>
+          <Text style={[styles.label, { color: theme.muted }]}>1 EUR = 1.95583 KM</Text>
         </View>
 
         {status === 'idle' || status === 'loading' ? (
@@ -85,7 +108,7 @@ export default function StatisticsScreen() {
                     <View key={category} style={styles.category}>
                       <View style={styles.categoryHeading}>
                         <Text style={[styles.categoryName, { color: theme.text }]}>{category}</Text>
-                        <Text style={[styles.categoryAmount, { color: theme.text }]}>{amount.toFixed(2)} KM · {percentage.toFixed(1)}%</Text>
+                        <Text style={[styles.categoryAmount, { color: theme.text }]}>{formatCurrency(amount, currency)} · {percentage.toFixed(1)}%</Text>
                       </View>
                       <View accessibilityRole="progressbar" accessibilityLabel={`${category} share of spending`}
                         accessibilityValue={{ min: 0, max: 100, now: Math.round(percentage) }}
@@ -104,7 +127,7 @@ export default function StatisticsScreen() {
                 <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                   <Text style={[styles.expenseName, { color: theme.text }]}>{highestExpense.name}</Text>
                   <Text style={[styles.label, { color: theme.muted }]}>{highestExpense.category} · {formatDate(highestExpense.date)}</Text>
-                  <Text style={[styles.value, { color: theme.text }]}>{highestExpense.amount.toFixed(2)} KM</Text>
+                  <Text style={[styles.value, { color: theme.text }]}>{formatCurrency(highestExpense.amount, currency)}</Text>
                   <Link href={{ pathname: '/expense/[id]', params: { id: highestExpense.id } }} withAnchor asChild>
                     <Pressable accessibilityRole="link" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
                       <Text style={[styles.linkText, { color: theme.primary }]}>View Expense Details</Text>
@@ -135,6 +158,8 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.sm },
   sectionTitle: { fontSize: FontSize.title, fontWeight: '700' },
   card: { borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.md },
+  currencyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+  currencyChoice: { fontSize: FontSize.body, fontWeight: '600', flexShrink: 1 },
   category: { gap: Spacing.sm },
   categoryHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.sm },
   categoryName: { fontSize: FontSize.body, fontWeight: '600', flexShrink: 1 },

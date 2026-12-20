@@ -19,9 +19,11 @@ import EmptyState from '@/components/EmptyState';
 import ExpenseCard from '@/components/ExpenseCard';
 import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpensesStore } from '@/store/useExpensesStore';
 import type { Expense, ExpenseCategory } from '@/types';
+import { convertFromBam, currencyLabel, formatCurrency } from '@/utils/currency';
 
 type ExpenseFilter = ExpenseCategory | 'All';
 type SortOption = 'default' | 'newest' | 'highest';
@@ -52,6 +54,7 @@ function ExpenseSeparator() {
 export default function HomeScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const { currency } = useSettings();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [hasMounted, setHasMounted] = useState(Platform.OS !== 'web');
@@ -151,7 +154,7 @@ export default function HomeScreen() {
   const floatingBottom = Platform.OS === 'ios' ? insets.bottom + 56 : Spacing.md;
   const summaries = [
     { label: 'Expenses', value: String(expenses.length) },
-    { label: 'Average (KM)', value: average.toFixed(2) },
+    { label: `Average (${currencyLabel(currency)})`, value: convertFromBam(average, currency).toFixed(2) },
     { label: 'Categories', value: String(categoryCount) },
   ];
 
@@ -237,7 +240,7 @@ export default function HomeScreen() {
           <View style={[styles.totalCard, { backgroundColor: theme.primary }]}>
             <Text style={[styles.totalLabel, { color: theme.onPrimary }]}>Total Spending</Text>
             <Text style={[styles.totalAmount, { color: theme.onPrimary }]} selectable>
-              {totalSpending.toFixed(2)} KM
+              {formatCurrency(totalSpending, currency)}
             </Text>
           </View>
 

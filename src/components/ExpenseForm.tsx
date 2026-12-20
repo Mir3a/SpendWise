@@ -8,9 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FormField from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
+import { formatCurrency } from '@/utils/currency';
 import { localDate } from '@/utils/expenseForm';
-import { expenseCategories, validateExpense } from '@/utils/validateExpense';
+import { expenseCategories, parseExpenseAmount, validateExpense } from '@/utils/validateExpense';
 import type { ExpenseFormValues } from '@/utils/validateExpense';
 
 type ExpenseFormProps = {
@@ -24,6 +26,7 @@ type ExpenseFormProps = {
 
 export default function ExpenseForm({ initialValues, submitLabel, title, onSubmit, onCancel, onSuccess }: ExpenseFormProps) {
   const theme = useTheme();
+  const { currency } = useSettings();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const [form, setForm] = useState<ExpenseFormValues>(() => ({ ...initialValues }));
@@ -40,6 +43,7 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
     return () => { mountedRef.current = false; };
   }, []);
   const errors = validateExpense(form, localDate());
+  const parsedAmount = parseExpenseAmount(form.amount);
   const nameRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const descriptionRef = useRef<TextInputInstance>(null);
@@ -162,6 +166,9 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
           <FormField label="Amount (KM)" ref={amountRef} value={form.amount} error={submitted ? errors.amount : undefined}
             onChangeText={(value) => setField('amount', value)} placeholder="0.00"
             keyboardType="decimal-pad" autoCapitalize="none" autoCorrect={false} returnKeyType="done" />
+          {currency === 'EUR' && parsedAmount !== undefined && parsedAmount > 0 ? (
+            <Text style={[styles.helper, { color: theme.muted }]}>Approximately {formatCurrency(parsedAmount, 'EUR')}</Text>
+          ) : null}
           <Pressable
             onPress={handleSave}
             disabled={saving}
@@ -190,6 +197,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   label: { fontSize: FontSize.body, fontWeight: '600' },
   error: { fontSize: FontSize.small },
+  helper: { fontSize: FontSize.small },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.sm },
   title: { fontSize: FontSize.hero, fontWeight: '700', textAlign: 'center' },
   done: { minHeight: 44, minWidth: 120, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.lg },

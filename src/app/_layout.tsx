@@ -25,6 +25,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { SettingsProvider } from '@/context/SettingsContext';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useExpensesStore } from '@/store/useExpensesStore';
 
@@ -39,7 +40,7 @@ export default function RootLayout() {
   }, [load]);
 
   return (
-    <>
+    <SettingsProvider>
       <StatusBar style="auto" />
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -57,6 +58,6 @@ export default function RootLayout() {
         />
         <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
       </Stack>
-    </>
+    </SettingsProvider>
   );
 }
