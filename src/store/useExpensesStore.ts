@@ -14,10 +14,14 @@ type ExpensesState = {
   deleteExpense: (id: string) => Promise<void>;
 };
 
+// Keep read errors outside the persisted store: updating persisted state would write to storage.
+export const useExpenseHydrationError = create<{ failed: boolean }>(() => ({ failed: false }));
+
 export const useExpensesStore = create<ExpensesState>()(persist((set, get) => ({
   expenses: [...sampleExpenses],
   hydrated: false,
   addExpense: async (input) => {
+    if (!get().hydrated) throw new Error('Expenses are not ready.');
     const baseId = String(Date.now());
     let id = baseId;
     let suffix = 1;
@@ -28,6 +32,7 @@ export const useExpensesStore = create<ExpensesState>()(persist((set, get) => ({
     return created;
   },
   updateExpense: async (id, input) => {
+    if (!get().hydrated) throw new Error('Expenses are not ready.');
     const existing = get().expenses.find((expense) => expense.id === id);
     if (!existing) throw new Error('Expense not found.');
     const updated: Expense = { ...existing, ...input, id: existing.id };
@@ -36,6 +41,7 @@ export const useExpensesStore = create<ExpensesState>()(persist((set, get) => ({
     return updated;
   },
   deleteExpense: async (id) => {
+    if (!get().hydrated) throw new Error('Expenses are not ready.');
     set((state) => ({ expenses: state.expenses.filter((expense) => expense.id !== id) }));
   },
 }), {
@@ -43,7 +49,20 @@ export const useExpensesStore = create<ExpensesState>()(persist((set, get) => ({
   storage: createJSONStorage(() => AsyncStorage),
   partialize: (state) => ({ expenses: state.expenses }),
   version: 1,
+  onRehydrateStorage: () => (_state, error) => {
+    if (error) {
+      useExpenseHydrationError.setState({ failed: true });
+      return;
+    }
+    useExpenseHydrationError.setState({ failed: false });
+    useExpensesStore.setState({ hydrated: true });
+  },
 }));
+
+export function retryExpenseHydration() {
+  useExpenseHydrationError.setState({ failed: false });
+  void useExpensesStore.persist.rehydrate();
+}
 
 export function useExpense(id: string): Expense | undefined {
   return useExpensesStore((state) => state.expenses.find((expense) => expense.id === id));

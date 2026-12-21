@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import ExpenseForm from '@/components/ExpenseForm';
+import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { useExpensesStore } from '@/store/useExpensesStore';
 import { localDate, toEditableExpense } from '@/utils/expenseForm';
 import type { ExpenseFormValues } from '@/utils/validateExpense';
@@ -8,6 +9,7 @@ import type { ExpenseFormValues } from '@/utils/validateExpense';
 export default function AddExpenseScreen() {
   const router = useRouter();
   const addExpense = useExpensesStore((state) => state.addExpense);
+  const hydrated = useExpensesStore((state) => state.hydrated);
   function closeModal() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -16,6 +18,8 @@ export default function AddExpenseScreen() {
     const fields = toEditableExpense(values);
     await addExpense({ ...fields, photoUrl: `https://picsum.photos/seed/${fields.category.toLowerCase()}/600/400` });
   }
+  if (!hydrated) return <ExpenseHydrationState />;
+
   return (
     <ExpenseForm
       initialValues={{ name: '', amount: '', category: '', date: localDate(), description: '', addDescription: false }}

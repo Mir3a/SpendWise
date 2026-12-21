@@ -6,6 +6,7 @@ import { useExpensesStore } from '@/store/useExpensesStore';
 export default function TabLayout() {
   const theme = useTheme();
   const expenseCount = useExpensesStore((state) => state.expenses.length);
+  const hydrated = useExpensesStore((state) => state.hydrated);
 
   return (
     <NativeTabs
@@ -21,7 +22,7 @@ export default function TabLayout() {
           sf={{ default: 'list.bullet', selected: 'list.bullet.rectangle.fill' }}
           md="receipt_long"
         />
-        <NativeTabs.Trigger.Badge hidden={expenseCount === 0}>
+        <NativeTabs.Trigger.Badge hidden={!hydrated || expenseCount === 0}>
           {String(expenseCount)}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>

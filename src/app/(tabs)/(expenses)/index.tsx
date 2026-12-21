@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import EmptyState from '@/components/EmptyState';
 import ExpenseCard from '@/components/ExpenseCard';
+import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import FilterChip from '@/components/FilterChip';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSettings } from '@/context/SettingsContext';
@@ -59,6 +60,7 @@ export default function HomeScreen() {
   const [hasMounted, setHasMounted] = useState(Platform.OS !== 'web');
   const [contentWidth, setContentWidth] = useState<number | null>(null);
   const expenses = useExpensesStore((state) => state.expenses);
+  const hydrated = useExpensesStore((state) => state.hydrated);
   const deleteExpense = useExpensesStore((state) => state.deleteExpense);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
   const [sortBy, setSortBy] = useState<SortOption>('default');
@@ -127,6 +129,8 @@ export default function HomeScreen() {
     { label: `Average (${currencyLabel(currency)})`, value: convertFromBam(average, currency).toFixed(2) },
     { label: 'Categories', value: String(categoryCount) },
   ];
+
+  if (!hydrated) return <ExpenseHydrationState />;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>

@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import EmptyState from '@/components/EmptyState';
+import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,6 +17,7 @@ export default function StatisticsScreen() {
   const { currency, setCurrency } = useSettings();
   const insets = useSafeAreaInsets();
   const expenses = useExpensesStore((state) => state.expenses);
+  const hydrated = useExpensesStore((state) => state.hydrated);
 
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const average = expenses.length ? total / expenses.length : 0;
@@ -34,6 +36,8 @@ export default function StatisticsScreen() {
     { label: 'Average Expense', value: formatCurrency(average, currency) },
     { label: 'Categories Used', value: String(categories.length) },
   ];
+
+  if (!hydrated) return <ExpenseHydrationState />;
 
   return (
     <ScrollView

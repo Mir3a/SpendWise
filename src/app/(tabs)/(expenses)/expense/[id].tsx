@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '@/components/EmptyState';
 import ExpenseDetails from '@/components/ExpenseDetails';
+import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpense, useExpensesStore } from '@/store/useExpensesStore';
@@ -17,6 +18,7 @@ export default function ExpenseRoute() {
   const router = useRouter();
   const expense = useExpense(typeof id === 'string' ? id : '');
   const expenses = useExpensesStore((state) => state.expenses);
+  const hydrated = useExpensesStore((state) => state.hydrated);
   const relatedExpenses = expense ? expenses.filter((item) => item.category === expense.category && item.id !== expense.id) : [];
   const categoryName = typeof category === 'string' ? category.trim() : '';
   const originNote = from === 'filter'
@@ -26,6 +28,8 @@ export default function ExpenseRoute() {
   function goBackToList() {
     router.dismissTo('/');
   }
+
+  if (!hydrated) return <ExpenseHydrationState />;
 
   return (
     <>

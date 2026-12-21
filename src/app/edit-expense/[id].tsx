@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import EmptyState from '@/components/EmptyState';
 import ExpenseForm from '@/components/ExpenseForm';
+import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpense, useExpensesStore } from '@/store/useExpensesStore';
@@ -15,6 +16,7 @@ export default function EditExpenseScreen() {
   const theme = useTheme();
   const updateExpense = useExpensesStore((state) => state.updateExpense);
   const expense = useExpense(typeof id === 'string' ? id : '');
+  const hydrated = useExpensesStore((state) => state.hydrated);
   function closeModal() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -23,6 +25,7 @@ export default function EditExpenseScreen() {
     if (!expense) throw new Error('Expense not found.');
     await updateExpense(expense.id, toEditableExpense(values));
   }
+  if (!hydrated) return <ExpenseHydrationState />;
   if (!expense) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.background }]}>
