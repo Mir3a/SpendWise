@@ -7,6 +7,7 @@ import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpense, useExpensesStore } from '@/store/useExpensesStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 
 export default function ExpenseRoute() {
   const { id, from, category } = useLocalSearchParams<{
@@ -19,6 +20,7 @@ export default function ExpenseRoute() {
   const expense = useExpense(typeof id === 'string' ? id : '');
   const expenses = useExpensesStore((state) => state.expenses);
   const hydrated = useExpensesStore((state) => state.hydrated);
+  const settingsHydrated = useSettingsStore((state) => state.hydrated);
   const relatedExpenses = expense ? expenses.filter((item) => item.category === expense.category && item.id !== expense.id) : [];
   const categoryName = typeof category === 'string' ? category.trim() : '';
   const originNote = from === 'filter'
@@ -29,7 +31,7 @@ export default function ExpenseRoute() {
     router.dismissTo('/');
   }
 
-  if (!hydrated) return <ExpenseHydrationState />;
+  if (!hydrated || !settingsHydrated) return <ExpenseHydrationState />;
 
   return (
     <>

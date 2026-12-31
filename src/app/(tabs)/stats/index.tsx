@@ -8,6 +8,7 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpensesStore } from '@/store/useExpensesStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import type { Expense, ExpenseCategory } from '@/types';
 import { formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/format';
@@ -18,6 +19,7 @@ export default function StatisticsScreen() {
   const insets = useSafeAreaInsets();
   const expenses = useExpensesStore((state) => state.expenses);
   const hydrated = useExpensesStore((state) => state.hydrated);
+  const settingsHydrated = useSettingsStore((state) => state.hydrated);
 
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const average = expenses.length ? total / expenses.length : 0;
@@ -37,7 +39,7 @@ export default function StatisticsScreen() {
     { label: 'Categories Used', value: String(categories.length) },
   ];
 
-  if (!hydrated) return <ExpenseHydrationState />;
+  if (!hydrated || !settingsHydrated) return <ExpenseHydrationState />;
 
   return (
     <ScrollView

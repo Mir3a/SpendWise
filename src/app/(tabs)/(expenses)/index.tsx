@@ -22,6 +22,7 @@ import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpensesStore } from '@/store/useExpensesStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import type { Expense, ExpenseCategory } from '@/types';
 import { convertFromBam, currencyLabel, formatCurrency } from '@/utils/currency';
 
@@ -61,6 +62,7 @@ export default function HomeScreen() {
   const [contentWidth, setContentWidth] = useState<number | null>(null);
   const expenses = useExpensesStore((state) => state.expenses);
   const hydrated = useExpensesStore((state) => state.hydrated);
+  const settingsHydrated = useSettingsStore((state) => state.hydrated);
   const deleteExpense = useExpensesStore((state) => state.deleteExpense);
   const [filter, setFilter] = useState<ExpenseFilter>('All');
   const [sortBy, setSortBy] = useState<SortOption>('default');
@@ -130,7 +132,7 @@ export default function HomeScreen() {
     { label: 'Categories', value: String(categoryCount) },
   ];
 
-  if (!hydrated) return <ExpenseHydrationState />;
+  if (!hydrated || !settingsHydrated) return <ExpenseHydrationState />;
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>

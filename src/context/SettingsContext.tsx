@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo } from 'react';
 import type { ReactNode } from 'react';
+
+import { useSettingsStore } from '@/store/useSettingsStore';
 
 export type Currency = 'BAM' | 'EUR';
 
@@ -12,11 +14,13 @@ type SettingsContextValue = {
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrency] = useState<Currency>('BAM');
+  const currency = useSettingsStore((state) => state.currency);
+  const setCurrency = useSettingsStore((state) => state.setCurrency);
   const toggleCurrency = useCallback(() => {
-    setCurrency((current) => current === 'BAM' ? 'EUR' : 'BAM');
-  }, []);
-  const value = useMemo(() => ({ currency, setCurrency, toggleCurrency }), [currency, toggleCurrency]);
+    const current = useSettingsStore.getState().currency;
+    setCurrency(current === 'BAM' ? 'EUR' : 'BAM');
+  }, [setCurrency]);
+  const value = useMemo(() => ({ currency, setCurrency, toggleCurrency }), [currency, setCurrency, toggleCurrency]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

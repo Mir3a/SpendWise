@@ -81,7 +81,10 @@ npm run lint
 - [x] Restoration of saved expenses on application startup
 - [x] Hydration-aware loading screens
 - [x] Reset expense data to original sample expenses
-- [x] Session-based BAM and EUR display preference
+- [x] Persistent currency preference
+- [ ] Exchange rates from a public API
+- [ ] API loading, error handling and retry
+- [ ] Exchange rate caching with TanStack Query
 - [x] Dynamic expense tab badge derived from Zustand
 - [ ] Camera/gallery receipt attachment
 - [ ] User authentication
@@ -170,7 +173,7 @@ The original Task 1 inventory has been updated to reflect local persistence. Exp
 | `saveError` | Explain submission failure | ExpenseForm | Form error UI | Local |
 | `hasMounted` | Keep initial web theme consistent during hydration | `useTheme` hook | Theme consumers | Local hook state |
 | `expenseCount` | Count selected from shared expenses | Tabs layout | Expenses tab badge | Derived |
-| `currency` | Display currency preference | React Context settings provider | Screens and components | Shared across screens for the current session |
+| `currency` | Display currency preference | Persisted Zustand settings store, exposed through React Context | Screens and components | Shared and saved on the device |
 | `deletingIds` | Guard repeated deletion | Expenses Home Screen ref | Deletion | Local coordination |
 | `resetting`, `resetInProgress` | Track and guard the reset operation | About screen | Reset button and confirmation | Local coordination |
 | `savingRef`, `dialogOpenRef`, `mountedRef` | Guard duplicate saves, dialogs and unmounted updates | ExpenseForm refs | Form submission and navigation | Local per form instance |
@@ -207,7 +210,7 @@ Home, Details, Edit, Statistics, related-expense views, and the tab badge derive
 
 ### Currency Preferences with React Context
 
-The root `SettingsProvider` shares a session-only currency preference through `useSettings`. Users can switch between BAM (displayed as KM) and EUR in Statistics; monetary displays update throughout the app using the fixed rate of 1 EUR = 1.95583 BAM. Expense amounts and form input remain in BAM, and changing the preference never modifies stored records. The preference resets to BAM on a full reload.
+The root `SettingsProvider` exposes the persisted Zustand currency preference through `useSettings`. Users can switch between BAM (displayed as KM) and EUR in Statistics; monetary displays update throughout the app using the fixed rate of 1 EUR = 1.95583 BAM. Expense amounts and form input remain in BAM, and changing the preference never modifies stored records.
 
 ### Dynamic Expense Badge with Zustand
 
@@ -215,12 +218,12 @@ The Expenses tab selects the total expense count directly from the Zustand store
 
 ## Saved on the device
 
-SpendWise uses Zustand persist middleware with AsyncStorage to save expenses locally under `spendwise-expenses`. Saved expenses are restored on startup, and calculated values are regenerated to avoid duplicated or outdated information. The About screen can restore the original sample expenses after confirmation. Currency preference is managed separately by React Context and currently lasts for the session only; persistence is a later optional task.
+SpendWise uses Zustand persist middleware with AsyncStorage to save expenses locally under `spendwise-expenses` and the selected currency separately under `spendwise-settings`. Both are restored on startup, and calculated values are regenerated to avoid duplicated or outdated information. The About screen can restore the original sample expenses after confirmation without resetting the currency preference.
 
 | State / Data | Save on device? | Reason |
 | --- | --- | --- |
 | Expenses array, including existing, created and edited expenses | Yes | Keep the current records and their changes between sessions; deleted records should remain deleted. |
-| Currency preference (KM/BAM or EUR) | Yes, planned optional task | Remember the user's display preference across sessions. |
+| Currency preference (KM/BAM or EUR) | Yes, separately | Remember the user's display preference across sessions. |
 | Total spending and average expense | No | Calculate from the current expense amounts. |
 | Category totals, percentages and category count | No | Derive from the current expenses. |
 | Highest expense and related expenses | No | Find from the current expenses. |

@@ -7,6 +7,7 @@ import ExpenseHydrationState from '@/components/ExpenseHydrationState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useExpense, useExpensesStore } from '@/store/useExpensesStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { toEditableExpense, toFormValues } from '@/utils/expenseForm';
 import type { ExpenseFormValues } from '@/utils/validateExpense';
 
@@ -17,6 +18,7 @@ export default function EditExpenseScreen() {
   const updateExpense = useExpensesStore((state) => state.updateExpense);
   const expense = useExpense(typeof id === 'string' ? id : '');
   const hydrated = useExpensesStore((state) => state.hydrated);
+  const settingsHydrated = useSettingsStore((state) => state.hydrated);
   function closeModal() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
@@ -25,7 +27,7 @@ export default function EditExpenseScreen() {
     if (!expense) throw new Error('Expense not found.');
     await updateExpense(expense.id, toEditableExpense(values));
   }
-  if (!hydrated) return <ExpenseHydrationState />;
+  if (!hydrated || !settingsHydrated) return <ExpenseHydrationState />;
   if (!expense) {
     return (
       <View style={[styles.screen, { backgroundColor: theme.background }]}>
