@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FormField from '@/components/FormField';
 import FilterChip from '@/components/FilterChip';
+import ReceiptPhotoPicker from '@/components/ReceiptPhotoPicker';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/hooks/use-theme';
@@ -169,6 +170,7 @@ export default function ExpenseForm({ initialValues, submitLabel, title, onSubmi
           {currency === 'EUR' && parsedAmount !== undefined && parsedAmount > 0 ? (
             <Text style={[styles.helper, { color: theme.muted }]}>Approximately {formatCurrency(parsedAmount, 'EUR')}</Text>
           ) : null}
+          <ReceiptPhotoPicker />
           <Pressable
             onPress={handleSave}
             disabled={saving}
