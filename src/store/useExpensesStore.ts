@@ -64,6 +64,26 @@ export function retryExpenseHydration() {
   void useExpensesStore.persist.rehydrate();
 }
 
+export async function resetExpenses() {
+  if (!useExpensesStore.getState().hydrated) throw new Error('Expenses are not ready.');
+  const previousExpenses = useExpensesStore.getState().expenses;
+
+  // Zustand's clearStorage does not return the removal promise in this version.
+  // Await the scoped removal so a failed clear cannot be reported as a successful reset.
+  await AsyncStorage.removeItem('spendwise-expenses');
+  try {
+    await useExpensesStore.setState({ expenses: sampleExpenses.map((expense) => ({ ...expense })) });
+  } catch (error) {
+    // Restore the in-memory data and make a best effort to restore it on disk as well.
+    try {
+      await useExpensesStore.setState({ expenses: previousExpenses });
+    } catch {
+      // The original write error is reported to the caller.
+    }
+    throw error;
+  }
+}
+
 export function useExpense(id: string): Expense | undefined {
   return useExpensesStore((state) => state.expenses.find((expense) => expense.id === id));
 }
