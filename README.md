@@ -241,6 +241,38 @@ SpendWise uses Zustand persist middleware with AsyncStorage to save expenses loc
 | Request, deletion, dialog, focus and form-exit guards | No | Temporary coordination and input references for active interactions. |
 | Generated expense IDs | Yes, as part of expenses | Keep each stored record identifiable; new IDs are checked for collisions. |
 
+## Device feature
+
+### Receipt Photography
+
+Receipt photography is planned for expense creation and editing. It will help users keep digital records of purchases, verify spending, and access receipts from individual expense details. Receipt photographs will use the optional `receiptPhotoUrl` field, separate from the expense cover image in `photoUrl`.
+
+### How it works
+
+The planned feature will let users:
+
+- Take a receipt photograph using the device camera.
+- Select an existing receipt image from the photo library.
+- Preview the selected receipt before saving.
+- Replace or remove an attached receipt.
+- View the receipt from the expense details screen.
+- Save receipt images locally on the device across application restarts.
+- Save expenses without a receipt.
+
+### Permissions
+
+| Feature | Package | Permission | Purpose |
+| --- | --- | --- | --- |
+| Camera | `expo-image-picker` | Camera access | Capture a photograph of a physical receipt. |
+| Photo library | `expo-image-picker` | No explicit permission request for standard image selection | Select an existing receipt photograph. |
+| Local file storage | `expo-file-system` | No additional permission for app-owned document storage | Store receipt photographs across application restarts. |
+
+### Permission handling and privacy
+
+Camera permission will be requested only when the user presses Take Photo, never automatically at startup. Users will still be able to create and edit expenses if permission is denied. If permission is permanently denied, the app will explain the situation and offer to open device settings.
+
+At this stage of development, receipt photographs are planned to remain on the device and will not be sent to the exchange rate API.
+
 ## Screenshots
 
 | Expenses tab | Statistics tab |
