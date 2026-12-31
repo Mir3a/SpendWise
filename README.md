@@ -10,6 +10,7 @@ SpendWise is a cross-platform mobile application that helps users manage their p
 - Expo Router
 - React Hooks
 - Zustand
+- AsyncStorage
 - Supabase (planned)
 
 ## Getting Started
@@ -57,10 +58,8 @@ npm run lint
 - [x] Responsive ExpenseDetails layout
 - [x] Virtualized FlatList expense list and responsive one-, two-, and three-column grid
 - [x] Empty state for the expense list and category filters
-- [x] Simulated API loading, error handling, and retry
-- [x] Pull-to-refresh on supported native platforms
 - [x] Category filtering and expense sorting
-- [x] Long-press deletion with confirmation (temporary)
+- [x] Long-press deletion with confirmation
 - [x] About screen
 - [x] Themed Stack navigation
 - [x] Dynamic expense details routes and lookup using route IDs
@@ -69,29 +68,29 @@ npm run lint
 - [x] Safe back navigation for direct and in-app routes
 - [x] TypeScript typed routes
 - [x] Bottom-tab navigation for Expenses and Statistics
-- [x] Create and edit expenses in the current session
+- [x] Create and edit expenses
 - [x] Global expense state management with Zustand
-- [x] Centralized expense loading
 - [x] Store-based expense creation
 - [x] Store-based expense editing
 - [x] Store-based expense deletion
 - [x] Automatic synchronization between screens
 - [x] Reactive expense details
 - [x] Dynamic spending statistics
-- [x] Stable Zustand selectors using useShallow
-- [x] Centralized error and refresh handling
+- [x] Data saved on the device
+- [x] Local expense persistence using Zustand and AsyncStorage
+- [x] Restoration of saved expenses on application startup
+- [x] Hydration-aware loading screens
+- [x] Reset expense data to original sample expenses
 - [x] Session-based BAM and EUR display preference
 - [x] Dynamic expense tab badge derived from Zustand
-- [ ] Permanently delete expenses
 - [ ] Camera/gallery receipt attachment
 - [ ] User authentication
 - [ ] Supabase database integration
-- [ ] Persistent expense storage
 - [ ] Home, Expenses and Profile navigation
 
 Expense cards open the corresponding details screen using the expense's string ID.
 
-Expenses currently use a simulated API with in-memory data initialized from local mock expenses. Created, edited, and deleted records are reset when the application reloads; a refresh within the same session preserves these changes. Supabase integration and persistent storage are planned for a later course lab.
+Expenses are saved locally on the device using Zustand and AsyncStorage. On first launch, the store starts with sample expenses; on later launches, it restores saved data, including an empty list. Supabase integration is planned for a later course lab.
 
 ## Lab 8 — Tabs and a Modal
 
@@ -132,7 +131,7 @@ Existing `photoUrl` and `receiptPhotoUrl` values must be preserved when editing 
 
 The reusable themed FormField and ExpenseForm provide controlled inputs, category chips, an optional description switch, keyboard focus navigation, and keyboard avoidance. Validation appears after the first submission and updates as fields change.
 
-The simulated API supports creating expenses and editing existing records with prefilled values. Duplicate submissions are prevented while saving, Zustand synchronizes changes across screens, and invalid expense IDs display a not-found message. Changes are stored in memory only and do not survive an application reload.
+The shared form supports creating expenses and editing existing records with prefilled values. Duplicate submissions are prevented while saving, Zustand synchronizes changes across screens, and invalid expense IDs display a not-found message. Expense changes are persisted locally.
 
 ## Lab 9 — Optional Tasks
 
@@ -144,24 +143,23 @@ To compare keyboard behavior on iOS and Android, open either form, focus Amount,
 
 ## Lab 10 — State Management
 
-SpendWise uses Zustand to share expense records, loading status, and loading errors across screens. The root layout starts loading, and store actions communicate with the simulated API for loading, refreshing, creation, editing, and deletion. Screens select shared state and react to immutable array updates without maintaining separate expense copies. Filters, sorting, refresh indicators, layout measurements, and each create or edit form's temporary values remain local.
+SpendWise uses Zustand to share expense records and hydration state across screens. Store actions update expenses locally, and persist middleware saves the expense array with AsyncStorage. Screens select shared state and react to immutable array updates without maintaining separate expense copies. Filters, sorting, layout measurements, and each create or edit form's temporary values remain local.
 
 ### Task 7 — Stable Zustand Selectors
 
-A Zustand selector that returns a new object on every call can cause an infinite render loop because React sees a different reference each time, while useShallow reuses the previous result when its top-level values are unchanged.
+A Zustand selector that returns a new object on every call can cause an infinite render loop because React sees a different reference each time. The current screens use stable selectors for individual state values; `useShallow` is an option for combined selections.
 
 ### State Mapping
 
-The original Task 1 inventory has been updated to reflect the completed migration. Expense data and its loading state are shared; form and screen interaction state remains local.
+The original Task 1 inventory has been updated to reflect local persistence. Expense data and hydration state are shared; form and screen interaction state remains local.
 
 | State | Purpose | Current Location | Used By | Scope |
 | --- | --- | --- | --- | --- |
 | `hasMounted` | Delay responsive web layout until hydration | Expenses Home Screen | Responsive FlatList | Local |
 | `contentWidth` | Measure list content width | Expenses Home Screen | Card width calculation | Local |
 | `expenses` | Shared loaded expense records | Zustand store | List, details, edit, statistics and badge | Global |
-| `status` | Idle, loading, error, or ready state | Zustand store | Screens | Global |
-| `errorMessage` | Explain a loading failure | Zustand store | Screens | Global |
-| `refreshing` | Show pull-to-refresh progress | Expenses Home Screen | FlatList | Local interaction state |
+| `hydrated` | Indicate that saved expenses have been restored | Zustand store | Screens and tab badge | Global runtime state |
+| `failed` | Indicate a storage read failure | Hydration error store | Loading and retry UI | Global runtime state |
 | `filter` | Select a category filter | Expenses Home Screen | Visible list | Local |
 | `sortBy` | Select list ordering | Expenses Home Screen | Sorted list | Local |
 | `form` | Name, amount, category, date, description and switch values | ExpenseForm | Each create or edit form | Local per form instance |
@@ -171,11 +169,10 @@ The original Task 1 inventory has been updated to reflect the completed migratio
 | `allowExit` | Permit navigation after save or discard | ExpenseForm | Unsaved-changes guard | Local |
 | `saveError` | Explain submission failure | ExpenseForm | Form error UI | Local |
 | `hasMounted` | Keep initial web theme consistent during hydration | `useTheme` hook | Theme consumers | Local hook state |
-| `expenses`, `nextId`, `listeners` | Simulated server records, ID generation, and API subscriptions | `src/data/api.ts` module | Store actions | In-memory API source |
 | `expenseCount` | Count selected from shared expenses | Tabs layout | Expenses tab badge | Derived |
 | `currency` | Display currency preference | React Context settings provider | Screens and components | Shared across screens for the current session |
-| `refreshInFlight`, `isScreenMounted`, `deletingIds` | Guard refresh, lifecycle and repeated deletion | Expenses Home Screen refs | Refresh and deletion | Local coordination |
-| `pendingFetch`, `mutationVersion` | Deduplicate loads and protect against stale fetches | Zustand store module | Store actions | Store request coordination |
+| `deletingIds` | Guard repeated deletion | Expenses Home Screen ref | Deletion | Local coordination |
+| `resetting`, `resetInProgress` | Track and guard the reset operation | About screen | Reset button and confirmation | Local coordination |
 | `savingRef`, `dialogOpenRef`, `mountedRef` | Guard duplicate saves, dialogs and unmounted updates | ExpenseForm refs | Form submission and navigation | Local per form instance |
 | `nameRef`, `dateRef`, `descriptionRef`, `amountRef` | Input focus handles | ExpenseForm refs | Keyboard navigation | Local per form instance |
 | `scheme`, viewport width, safe-area insets and route parameters | System appearance, layout and navigation inputs | React Native, safe-area and Router hooks | Theme and screens | External platform/navigation state |
@@ -202,9 +199,9 @@ There is currently no app-defined reducer. The native date picker and keyboard-c
 
 ### Zustand Store
 
-The store in `src/store/useExpensesStore.ts` holds `expenses: Expense[]`, `status: 'idle' | 'loading' | 'error' | 'ready'`, and `errorMessage: string | null`. It exposes `load()`, `refresh()`, `addExpense()`, `updateExpense()`, and `deleteExpense()`, along with the `useExpense(id)` selector hook.
+The store in `src/store/useExpensesStore.ts` holds `expenses: Expense[]` and a runtime `hydrated` flag. It exposes `addExpense()`, `updateExpense()`, and `deleteExpense()`, along with the `useExpense(id)` selector hook. A separate runtime state tracks hydration errors.
 
-The store is the application layer that calls the simulated API. Home, Details, Edit, Statistics, related-expense views, and the tab badge derive their data from the shared store. This reduces duplicate fetching and synchronization problems. Immutable updates give subscribers new array references when records change; `useShallow` keeps combined selector results stable when their top-level values do not change.
+Home, Details, Edit, Statistics, related-expense views, and the tab badge derive their data from the shared store. Immutable updates give subscribers new array references when records change. Zustand persist stores only the expenses array in AsyncStorage.
 
 ## Lab 10 — Optional Tasks
 
@@ -218,7 +215,7 @@ The Expenses tab selects the total expense count directly from the Zustand store
 
 ## Saved on the device
 
-Local persistence is planned; it is not implemented yet. SpendWise will use Zustand persist middleware with AsyncStorage to save expense data on the device. Calculated values will be regenerated from stored expenses to avoid duplicated or outdated information. The currency preference is managed separately by React Context and is a candidate for a later optional persistence task.
+SpendWise uses Zustand persist middleware with AsyncStorage to save expenses locally under `spendwise-expenses`. Saved expenses are restored on startup, and calculated values are regenerated to avoid duplicated or outdated information. The About screen can restore the original sample expenses after confirmation. Currency preference is managed separately by React Context and currently lasts for the session only; persistence is a later optional task.
 
 | State / Data | Save on device? | Reason |
 | --- | --- | --- |
@@ -232,14 +229,14 @@ Local persistence is planned; it is not implemented yet. SpendWise will use Zust
 | Selected category filter and sorting option | No | Temporary screen preferences for the current session. |
 | Form input values and initial snapshot | No | Temporary editing and unsaved-changes state. |
 | Validation errors and submission flag | No | Validation errors are calculated from form values; the submission flag is temporary UI state. |
-| Loading status, refreshing and saving state | No | Describe operations in the current session only. |
-| Loading and save error messages | No | Temporary feedback that may become outdated. |
+| Hydration, reset and saving state | No | Describe operations in the current session only. |
+| Hydration and save error messages | No | Temporary feedback that may become outdated. |
 | Hydration and mount flags | No | Runtime state recreated when the app or screen starts. |
 | Navigation state and route parameters | No | Managed by Expo Router during navigation. |
 | Layout measurements, window dimensions and safe-area insets | No | Obtained or recalculated for the current device and window. |
 | System appearance and theme | No | Follow the device's current system appearance. |
 | Request, deletion, dialog, focus and form-exit guards | No | Temporary coordination and input references for active interactions. |
-| Simulated API listeners, request bookkeeping and ID counter | No | Runtime implementation details; future persistence must avoid ID collisions when creating records. |
+| Generated expense IDs | Yes, as part of expenses | Keep each stored record identifiable; new IDs are checked for collisions. |
 
 ## Screenshots
 
@@ -266,7 +263,7 @@ src/
 │   │   └── _layout.tsx           # Native bottom tabs
 │   ├── _layout.tsx               # Root Stack and status bar
 │   ├── about.tsx                 # About SpendWise
-│   └── add-expense.tsx           # Add Expense modal placeholder
+│   └── add-expense.tsx           # Add Expense modal
 ├── components/
 │   ├── ExpenseCard.tsx           # Themed expense card with category badge
 │   └── ExpenseDetails.tsx        # Responsive expense information component
@@ -276,8 +273,7 @@ src/
 │   ├── use-theme.ts              # System appearance-based theme selection
 │   └── use-header-options.ts     # Shared themed Stack header options
 ├── data/
-│   ├── api.ts                    # Simulated expense data access
-│   └── expenses.ts               # Local mock expenses
+│   └── sample-expenses.ts        # First-launch sample expenses
 └── types.ts                      # Expense and ExpenseCategory types
 ```
 
